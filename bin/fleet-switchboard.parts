@@ -66,6 +66,7 @@ switchboard/checkpoint_reminders.py
 switchboard/land.py
 switchboard/land_gate.py
 switchboard/caretaker.py
+switchboard/trace_cli.py
 switchboard/fsm4_shadow_hook.py
 switchboard/launch_queue.py
 switchboard/ui_cmd.py

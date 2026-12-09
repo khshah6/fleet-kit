@@ -9066,7 +9066,7 @@ def finish_pass(engine, discovery, report):
     except Exception as err:
         engine._failed("load-alert", "load-alert", err, report)
     try:
-        prune_report_riders(engine, discovery)
+        trace_tick(engine, discovery); prune_report_riders(engine, discovery)   # ask #2: trace_tick never raises (bin/switchboard/trace_cli.py)
     except Exception as err:
         engine._failed("report-riders", "report-riders", err, report)
     try:
