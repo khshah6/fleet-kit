@@ -403,6 +403,7 @@ DEFAULTS = {
     "checkpoint_bound_minutes": 5,    # #1728: the same bound for a reminder a launch checkpoint set (the worker's, and the overdue one to its boss)
     "unconsumed_steer_minutes": 20,   # #1844: 0 = off; a delivered queue-mode message the lane has not consumed after this many minutes is steered into the running turn
     "engaged_minutes": 10,
+    "ignore_unowned_github": False, # drop unowned teammate issue comments and unowned PR CI failures instead of waking cos
     "retire_idle_minutes": 10,     # `retire --close`: a pane herdr reads as working is closed without --force only when its session has had no turn and no activity this long
     "call_timeout_seconds": 20,
     "clear_remind_minutes": 15,    # #827: a cleared, mergeable pull request with gates READY that the lane has not merged this long gets ONE reminder per head
@@ -757,6 +758,8 @@ def validate_config(raw, source="config"):
                           % (source, config["send_to_working"]))
     if config["launch_default"] not in ("headless", "terminal"):
         raise ConfigError("%s: 'launch_default' must be \"headless\" or \"terminal\", got %r" % (source, config["launch_default"]))
+    if not isinstance(config["ignore_unowned_github"], bool):
+        raise ConfigError("%s: 'ignore_unowned_github' must be true or false, got %r" % (source, config["ignore_unowned_github"]))
     executable = config["opencode_executable"]
     if executable is not None and (not isinstance(executable, str) or not os.path.isabs(executable)):
         raise ConfigError("%s: 'opencode_executable' must be an absolute path, got %r" % (source, executable))
@@ -11381,6 +11384,8 @@ class GitHubHub:
             else:
                 why = "no lane owns the issue and the marker rule did not apply"
         mine = self._chief_lanes(item, agents)
+        if self.config.get("ignore_unowned_github") and why.startswith("no lane owns"):
+            return None, None, False
         if not mine:
             if why.startswith("no lane owns"):
                 return None, None, False   # nobody can receive it and nothing is known of it: the ordinary unowned path drops it and audits it in counts, not a line per comment

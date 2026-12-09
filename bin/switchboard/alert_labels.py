@@ -303,6 +303,8 @@ def red_ci_runs(engine, repo, runs, now, pr_read=None, lane_read=None):
                         continue   # the pull request moved on: only the current head is told
                     owner = pick_owner(agents, [number], repo)
                     if owner is None:
+                        if cfg.get("ignore_unowned_github"):
+                            continue
                         ukey = module.unowned_key(repo, number, head, name)
                         if ukey in state.told:
                             continue
