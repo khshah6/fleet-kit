@@ -13156,7 +13156,9 @@ def build_engine(runner, now, actor, writable=True, socket_call=None, owns_link=
     engine = Switchboard(config, v2, herdr, audit, fact_sources(state), now, actor,
                          intents=intent_reader_for(config, runner, now), state_dir=state)
     engine.accounts = GhAccounts(config, runner, now)  # PR 15
-    engine.route_check = shim_route_problem   # headless launch: is the per-command gh/git route in place (#669)
+    _private_data = _xdg("XDG_DATA_HOME", ".local/share") / PROG
+    _profile_oc_cfg = _private_data / "profile" / "config" / "opencode" if str(config.get("opencode") or "") == str(_private_data / "bin" / WRAPPER_NAME) else None
+    engine.route_check = (lambda: shim_route_problem(config_dir=_profile_oc_cfg)) if _profile_oc_cfg else shim_route_problem   # headless launch: is the per-command gh/git route in place (#669)
     engine.accounts.audit, engine.accounts.actor = audit, actor   # the rate-limit pause is audited, once per episode
     if engine.intents is not None:
         engine.intents.accounts = engine.accounts   # ONE gate for every read of one account: one pause, one counter, one set of remembered answers
@@ -14657,6 +14659,22 @@ class GhAccounts:
         except (OSError, subprocess.SubprocessError) as err:
             raise AccountError("cannot ask gh for the token of account %s: %s" % (account, _one_line(str(err), 120))) from None
         token = (done.stdout or "").strip()
+        if (done.returncode != 0 or not token) and "/fleet-switchboard/profile/home" in (self.environ.get("HOME") or ""):
+            try:
+                import pwd
+                real = pwd.getpwuid(os.getuid()).pw_dir
+            except Exception:
+                real = None
+            if real and real != self.environ.get("HOME"):
+                real_env = dict(clean, HOME=real, XDG_CONFIG_HOME=os.path.join(real, ".config"))
+                real_env.pop("GH_CONFIG_DIR", None)
+                try:
+                    done = self.runner([self.config["gh"], "auth", "token", "--user", account], capture_output=True,
+                                       text=True, timeout=self.config["call_timeout_seconds"], stdin=subprocess.DEVNULL,
+                                       env=real_env)
+                    token = (done.stdout or "").strip()
+                except (OSError, subprocess.SubprocessError):
+                    pass
         if done.returncode != 0 or not token:
             raise AccountError("gh has no token for account %s: %s" % (
                 account, _one_line(self.scrub(done.stderr or ""), 160) or "exit %d" % done.returncode))

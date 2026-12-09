@@ -973,6 +973,23 @@ def read_scope(args, lookup, write):
         return ("refuse", "gh: the read-only repository check failed, retry (the fleet shim refuses rather than run with no restriction)")
 
 
+def auth_token_for(gh, account, lookup):
+    """Fetch the OAuth token for `account` via `gh auth token --user`. When running inside the private
+    fleet-opencode profile (which redirects HOME and XDG_CONFIG_HOME), macOS `gh` cannot reach ~/.config/gh
+    or the login keychain under the profile HOME, so fall back to the password-database home for this lookup only."""
+    clean = {k: v for k, v in os.environ.items() if k not in TOKEN_ENV_NAMES}
+    got = lookup.run([gh, "auth", "token", "--user", account], stdin=subprocess.DEVNULL, env=clean)
+    token = got.stdout.strip() if got is not None and got.returncode == 0 else ""
+    if not token and "/fleet-switchboard/profile/home" in (os.environ.get("HOME") or ""):
+        real = mg_home()
+        if real and real != os.environ.get("HOME"):
+            real_env = dict(clean, HOME=real, XDG_CONFIG_HOME=os.path.join(real, ".config"))
+            real_env.pop("GH_CONFIG_DIR", None)
+            got = lookup.run([gh, "auth", "token", "--user", account], stdin=subprocess.DEVNULL, env=real_env)
+            token = got.stdout.strip() if got is not None and got.returncode == 0 else ""
+    return token
+
+
 def read_account_env(gh, lookup, extra):
     """The environment for a READ of the extra repository: GH_TOKEN of the account `gh_users` maps it to, nothing else. A missing map, mapping or token refuses
     (NoAccountMapped / AccountLookupFailed): a read of the extra repository never runs as the inherited or the worker's own account."""
@@ -982,9 +999,7 @@ def read_account_env(gh, lookup, extra):
     if not isinstance(account, str) or not account:
         raise NoAccountMapped("repository %s" % extra)
     COUNT_ACCOUNT[0] = account
-    clean = {k: v for k, v in os.environ.items() if k not in TOKEN_ENV_NAMES}
-    got = (lookup or Lookup()).run([gh, "auth", "token", "--user", account], stdin=subprocess.DEVNULL, env=clean)
-    token = got.stdout.strip() if got is not None and got.returncode == 0 else ""
+    token = auth_token_for(gh, account, lookup or Lookup())
     if not token:
         raise AccountLookupFailed("token")
     return dict(os.environ, GH_TOKEN=token)
@@ -1143,9 +1158,7 @@ def account_env(gh, lookup=None, strict=False, credential=False, args=None, read
                 raise NoAccountMapped("repository %s" % repo)
             return None
         COUNT_ACCOUNT[0] = account   # for the call counter: the account's NAME only
-        clean = {k: v for k, v in os.environ.items() if k not in TOKEN_ENV_NAMES}
-        got = lookup.run([gh, "auth", "token", "--user", account], stdin=subprocess.DEVNULL, env=clean)
-        token = got.stdout.strip() if got is not None and got.returncode == 0 else ""
+        token = auth_token_for(gh, account, lookup)
         if not token and strict:
             raise AccountLookupFailed("token")
         return dict(os.environ, GH_TOKEN=token) if token else None
