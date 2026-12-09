@@ -241,6 +241,46 @@ def _read_json_object(path, what):
     return body
 
 
+COPILOT_CHAT_ONLY_MODELS = ("gemini-4-neon",)
+
+
+def _ensure_copilot_chat_models(body):
+    """OpenCode v2.0.22 defaults all gemini-* models on github-copilot to the Responses API,
+    which gemini-4-neon does not support. Set options.endpoint='chat' unless already configured."""
+    provider = body.get("provider")
+    if provider is not None and not isinstance(provider, dict):
+        return False
+    changed = False
+    provider = dict(provider or {})
+    copilot = provider.get("github-copilot")
+    if copilot is not None and not isinstance(copilot, dict):
+        return False
+    copilot = dict(copilot or {})
+    models = copilot.get("models")
+    if models is not None and not isinstance(models, dict):
+        return False
+    models = dict(models or {})
+    for name in COPILOT_CHAT_ONLY_MODELS:
+        entry = models.get(name)
+        if entry is not None and not isinstance(entry, dict):
+            continue
+        entry = dict(entry or {})
+        opts = entry.get("options")
+        if opts is not None and not isinstance(opts, dict):
+            continue
+        opts = dict(opts or {})
+        if "endpoint" not in opts:
+            opts["endpoint"] = "chat"
+            entry["options"] = opts
+            models[name] = entry
+            changed = True
+    if changed:
+        copilot["models"] = models
+        provider["github-copilot"] = copilot
+        body["provider"] = provider
+    return changed
+
+
 def ensure_skills_path(config_dir, skills_dir, model=None):
     """Name `skills_dir` in the profile's opencode.json under skills.paths, keeping every other key.
 
@@ -256,14 +296,19 @@ def ensure_skills_path(config_dir, skills_dir, model=None):
     paths = skills.get("paths", [])
     if not isinstance(paths, list):
         raise InstallError("%s: `skills.paths` is not a list: fix it by hand, then run again" % path)
-    if str(skills_dir) in paths:
+    changed = False
+    if str(skills_dir) not in paths:
+        skills["paths"] = list(paths) + [str(skills_dir)]
+        if not body:
+            body["$schema"] = "https://opencode.ai/config.json"
+            if model:
+                body["model"] = model
+        body["skills"] = skills
+        changed = True
+    if _ensure_copilot_chat_models(body):
+        changed = True
+    if not changed:
         return False
-    skills["paths"] = list(paths) + [str(skills_dir)]
-    if not body:
-        body["$schema"] = "https://opencode.ai/config.json"
-        if model:
-            body["model"] = model
-    body["skills"] = skills
     return write_if_changed(path, json.dumps(body, indent=2) + "\n")
 
 
@@ -444,6 +489,20 @@ def uninstall_skills_path(config_dir, skills_dir):
         del skills["paths"]
     if not skills:
         del body["skills"]
+    provider = body.get("provider")
+    if isinstance(provider, dict):
+        copilot = provider.get("github-copilot")
+        if isinstance(copilot, dict) and isinstance(copilot.get("models"), dict):
+            for name in COPILOT_CHAT_ONLY_MODELS:
+                entry = copilot["models"].get(name)
+                if isinstance(entry, dict) and entry == {"options": {"endpoint": "chat"}}:
+                    del copilot["models"][name]
+            if not copilot["models"]:
+                del copilot["models"]
+            if not copilot:
+                del provider["github-copilot"]
+        if not provider:
+            del body["provider"]
     if set(body) <= {"$schema", "model"}:
         path.unlink()
     else:
