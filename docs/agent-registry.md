@@ -73,6 +73,8 @@ rebuilt from another record.
 | `bin/switchboard/decisions_a.py:274` | `decisions.json` | comment only: the decisions list never rewrites the projection by itself | nobody | nobody | derived |
 | `bin/switchboard/cockpit.py:4` | `decisions.json` | reads the open decisions (and the registry rows) to build the Cockpit's read-only fleet feed | nobody (reader only; it writes `cockpit.json` only) | the fleet feed (`cockpit --json`, `$STATE/cockpit.json`) | derived (reader) |
 | `bin/switchboard/cockpit.py:4` | `last-reports.json` | reads each agent's last report time and blocked text for the feed's lane and blocked cards | nobody (reader only) | the fleet feed | derived (reader) |
+| `bin/ui_server.py:1` | `decisions.json` | reads the open decisions (bounded, no link) to show the permission requests that wait on the owner and to check, on a fresh read, that one is open before a click is sent | nobody (reader only; the answer goes through `decisions answer`) | the local web app (`fleet-switchboard ui`) | derived (reader) |
+| `bin/ui_view.py:1` | `decisions.json` | shapes the decisions the server read into the page snapshot and checks a click's scope; reads no file itself | nobody (pure) | the local web app | derived (reader) |
 | `bin/switchboard/decisions_b.py:281` | `decisions.json` | comment only: names the projection among what the store keeps | nobody | nobody | derived |
 | `bin/switchboard/plan_review.py:544` | `boss-resolution` | plan review escalates to the planner's boss through `boss_name`, then `resolve_boss` | nobody | plan review escalation | derived (reader) |
 | `bin/switchboard/plan_review.py:542` | `discovery.agents` | plan review reads the newest discovery to find the planner's boss | nobody | plan review escalation | derived (reader) |
