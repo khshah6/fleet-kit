@@ -1169,6 +1169,7 @@ _impact_rehold_try
 _impact_release_reason
 _impact_state_noted
 _import_fleet
+_inline_comment_item
 _intent_reader
 _is_agent_command
 _is_bot

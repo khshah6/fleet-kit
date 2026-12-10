@@ -92,9 +92,12 @@ class BotWake(unittest.TestCase):
     def test_s6_none_of_these_wakes(self):
         zero = review("reviewer-a[bot]", 1, body="Reviewer: 0 findings (0 BLOCK, 0 FIX, 0 NOTE)")
         older = review("reviewer-a[bot]", 2, commit=OLD)
-        human = review("alice", 3, kind="User", body=BODY)
-        for item in self.items(zero, older, human):
+        for item in self.items(zero, older):
             self.assertFalse(item.actionable)
+
+    def test_a_persons_comment_review_wakes_its_owner(self):   # ask #8: a person's COMMENTED review is actionable, unlike a bot's
+        (item,) = self.items(review("alice", 3, kind="User", body=BODY))
+        self.assertTrue(item.actionable)
 
     def test_a_fleet_signed_bot_review_is_still_dropped(self):
         signed = review("reviewer-a[bot]", 1, body=BODY + "\n\n" + sb.fleet_signature("coder") if hasattr(sb, "fleet_signature") else BODY)

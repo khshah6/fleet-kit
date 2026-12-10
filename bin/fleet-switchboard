@@ -10066,7 +10066,7 @@ GITHUB_PAGE_CAP = 5            # pages one list read follows; the rest is skippe
 GITHUB_MARKER_SLACK = 60       # seconds before the read marker a catch-up starts (a forwarder repo)
 READ_MARKER_FILE = "github-read.json"  # {"owner/repo": "<iso>"}: how far each repo was read; a disposable cursor
 GITHUB_AUDIT_KEYS = 20         # keys named in one audit line; the rest are only counted
-SECONDARY_READS = ("reviews", "check suites", "workflow runs", "items")
+SECONDARY_READS = ("reviews", "inline comments", "check suites", "workflow runs", "items")
 GITHUB_REJECT_AUDITS = 20      # bad-signature audit lines per minute; the rest are only counted
 CONFLICT_TEXT = "Hook already exists"
 GITHUB_FORWARDER_HOOK_URL = "https://webhook-forwarder.github.com/hook"   # the url `gh webhook forward` gives the hook it creates (name "cli"): the only hooks the daemon ever lists for removal
@@ -10401,6 +10401,18 @@ def _comment_item(repo, comment, issue, now):
     return item
 
 
+def _inline_comment_item(repo, comment, pr, now):
+    """An inline diff comment (`pulls/<n>/comments`) of PR `pr` as one item keyed `github.inline:<id>`, or None (no id, or a fleet-signed body: never delivered)."""
+    cid, number = _id(comment), _number(pr)
+    if cid is None or number is None or signed_by_fleet(comment.get("body")):
+        return None
+    known, lookups = _pr_refs(pr, number)
+    where = comment.get("path") if isinstance(comment.get("path"), str) else ""
+    summary = "@%s commented inline on PR #%d%s: %s" % (_login(comment) or "someone", number, " (%s)" % _one_line(where, 120) if where else "",
+                                                       _one_line(scrub_signed_links(comment.get("body") or ""), 400))
+    return GitHubItem("github.inline:%d" % cid, "github.comment", summary, repo, known, lookups, _login(comment), now, [number], not _is_bot(comment))
+
+
 def _issue_facts(issue):
     """Ask #2445: what the routing of a comment on an unowned issue needs of the issue, from the payload alone: its author, the agent that signed its body, whether it is a pull request. None when no issue was given."""
     if not isinstance(issue, dict) or "user" not in issue:
@@ -10463,7 +10475,7 @@ def _review_item(repo, review, pr, now):
     summary = "@%s reviewed PR #%d (%s): %s" % (_login(review) or "someone", number, state,
                                                 _one_line(scrub_signed_links(review.get("body") or ""), 300))
     return GitHubItem("github.review:%d" % rid, "github.review", summary, repo, known, lookups, _login(review), now,
-                      [number], state == "changes_requested")
+                      [number], state == "changes_requested" or (state == "commented" and not _is_bot(review)))   # a person's comment review wakes its owner; a bot's rides
 
 
 def _check_item(repo, obj, now, prefix, label):
@@ -12041,6 +12053,18 @@ class GitHubHub:
         except ValueError:
             raise GitHubUnavailable("gh api %s answered something that is not JSON" % path.split("?")[0]) from None
 
+    def _skips_unowned(self, repo, pr):
+        """True when `ignore_unowned_github` is on and no link of the pull request can name a lane, judged from the record in hand with no read: no `notice`, no issue it closes or links,
+        no plain `#N` reference or branch number, no cloud worker's branch. Whatever might be owned (even by a climb to a charter) is read as before."""
+        if not self.config.get("ignore_unowned_github") or not isinstance(pr, dict):
+            return False
+        number = _number(pr)
+        if (repo, number) in self._notices or _pr_refs(pr, number)[0] or reference_numbers(pr, number):
+            return False
+        ref = (pr.get("head") or {}).get("ref")
+        return not any(isinstance(rec, dict) and isinstance(ref, str) and rec.get("repo") == repo and rec.get("branch") == ref
+                       for rec in ((getattr(self.engine, "cloud_watch", None) or {}).get("records") or []))
+
     def catch_up_items(self, repo, now, since_epoch=None, cursor=None):
         """The items for everything that changed on `repo` since now - look-back (or `since_epoch`, a later
         time, for a poll that asks only for what is new), keyed exactly as the webhooks are. Returns
@@ -12125,9 +12149,14 @@ class GitHubHub:
             items.append(_comment_item(repo, comment, stub, now))
         for pr in list(pulls):
             number = _number(pr)
+            if self._skips_unowned(repo, pr):
+                continue   # ignore_unowned_github: no lane can own it, so none of its per-PR reads is spent on it
             for review in read(("reviews", number), "reviews", base + "pulls/%d/reviews?per_page=100" % number) or []:
                 if fresh(review, "submitted_at"):
                     items.append(_review_item(repo, review, pr, now))
+            for comment in read(("inline", number), "inline comments", base + "pulls/%d/comments?since=%s&per_page=100" % (number, since)) or []:
+                if isinstance(comment, dict) and fresh(comment):
+                    items.append(_inline_comment_item(repo, comment, pr, now))
             sha = (pr.get("head") or {}).get("sha")
             for suite in (read(("checks", number), "check suites", base + "commits/%s/check-suites?per_page=100" % sha,
                                "check_suites") if sha else []) or []:
