@@ -40,11 +40,14 @@ class UiWorld(Base):
         self.write("cockpit.json", {"produced_at": "t0", "cards": CARD})
         self.replies = []
         self.fail = None
-        self.server = ui_server.Server(str(self.state), scrub, self.answer, port=0, tick=0.1)
+        self.server = ui_server.Server(str(self.state), scrub, self.answer, port=0, tick=0.1, **self.server_extra())
         self.port = self.server.port
         self.thread = threading.Thread(target=self.server.serve, daemon=True)
         self.thread.start()
         self.addCleanup(self.stop)
+
+    def server_extra(self):
+        return {}
 
     def stop(self):
         self.server.httpd.shutdown()
@@ -298,13 +301,13 @@ class TestUiAnswerCommand(Base):
 class TestUiScope(Base):
     def test_the_new_source_imports_only_the_standard_library_and_names_no_url(self):   # U3
         stdlib = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
-        for name in ("ui_view.py", "ui_server.py"):
+        for name in ("ui_view.py", "ui_server.py", "ui_docs.py"):
             tree = ast.parse((REPO / "bin" / name).read_text())
             for node in ast.walk(tree):
                 mods = [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module] if isinstance(node, ast.ImportFrom) and node.module else []
                 for mod in mods:
                     top = mod.split(".")[0]
-                    self.assertTrue(top in ("cloud_worker", "ui_view") or (stdlib is None or top in stdlib), "%s imports %s" % (name, mod))
+                    self.assertTrue(top in ("cloud_worker", "ui_view", "ui_docs", "fleetkit") or (stdlib is None or top in stdlib), "%s imports %s" % (name, mod))
                 if isinstance(node, ast.Constant) and isinstance(node.value, str):
                     self.assertNotRegex(node.value, r"https?://(?!\S*%d)", "%s names a URL" % name) if "%d" not in node.value else None
 
@@ -314,7 +317,7 @@ class TestUiScope(Base):
         users = []
         for name, text in sources.items():
             for fn in ast.walk(ast.parse(text)):
-                if isinstance(fn, ast.FunctionDef) and any(isinstance(n, ast.Constant) and n.value in ("ui_server", "ui_view") for n in ast.walk(fn)):
+                if isinstance(fn, ast.FunctionDef) and any(isinstance(n, ast.Constant) and n.value in ("ui_server", "ui_view", "ui_docs") for n in ast.walk(fn)):
                     users.append((name, fn.name))
         self.assertEqual(users, [("ui_cmd.py", "cmd_ui")])
 

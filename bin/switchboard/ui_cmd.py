@@ -10,7 +10,8 @@ def cmd_ui(args, runner, now):
     if not 1 <= args.port <= 65535:
         print("%s: ui: --port is 1 to 65535" % PROG, file=sys.stderr)
         return EXIT_USAGE
-    return load_module("ui_server").serve(state_dir_path(), cockpit_text, os.path.realpath(__file__), args.port, args.open)
+    return load_module("ui_server").serve(state_dir_path(), cockpit_text, os.path.realpath(__file__), args.port, args.open,
+                                       trace_scrub=trace_scrub, repo_docs=os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "docs"))
 
 
 cmd_ui.direct = True   # a separate process that only reads the state files: no daemon start
