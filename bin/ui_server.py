@@ -39,7 +39,7 @@ HEADERS = {
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Fleet</title>
-<style nonce="NONCE">
+<style nonce="@@NONCE@@">
 body{font:14px system-ui,sans-serif;margin:1.5rem;max-width:60rem}h2{margin-top:1.5rem}
 .row{border:1px solid #888;border-radius:6px;padding:.5rem .75rem;margin:.4rem 0;display:flex;gap:.75rem;align-items:center}
 .row span.t{flex:1}button{padding:.3rem .8rem;cursor:pointer}.bad{color:#b00}.dim{color:#666}
@@ -47,8 +47,8 @@ body{font:14px system-ui,sans-serif;margin:1.5rem;max-width:60rem}h2{margin-top:
 <h1>Fleet</h1><div id="sources" class="dim">connecting...</div>
 <h2>Waiting on you</h2><div id="prompts"></div>
 <h2>Live fleet status</h2><div id="cards"></div>
-<script nonce="NONCE">
-const TOKEN = "TOKEN";
+<script nonce="@@NONCE@@">
+const TOKEN = "@@TOKEN@@";
 const $ = (id) => document.getElementById(id);
 function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
 async function answer(id, value, row) {
@@ -245,7 +245,7 @@ def make_handler(server):
             path = self.path.split("?", 1)[0]
             if path == "/":
                 nonce = secrets.token_urlsafe(16)
-                page = PAGE.replace("NONCE", nonce).replace("TOKEN", server.token)
+                page = PAGE.replace("@@NONCE@@", nonce).replace("@@TOKEN@@", server.token)
                 csp = "default-src 'none'; script-src 'nonce-%s'; style-src 'nonce-%s'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" % (nonce, nonce)
                 self._send(200, page, "text/html", {"Content-Security-Policy": csp})
             elif path == "/api/snapshot":

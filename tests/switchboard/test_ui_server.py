@@ -173,7 +173,8 @@ class TestUiRefusals(UiWorld):
         self.assertIn("default-src 'none'", csp)
         self.assertEqual(resp.getheader("X-Content-Type-Options"), "nosniff")
         self.assertIsNone(resp.getheader("Access-Control-Allow-Origin"))
-        self.assertIn(self.server.token, body.decode())
+        self.assertIn('const TOKEN = "%s";' % self.server.token, body.decode())   # the script names its token constant and holds the token
+        self.assertNotIn("@@", body.decode())
         self.assertNotRegex(body.decode(), r"https?://")
 
 
