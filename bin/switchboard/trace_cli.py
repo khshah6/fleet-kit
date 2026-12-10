@@ -82,7 +82,8 @@ def cmd_trace(args, runner, now):
         retired = set(load_module("registry").read(state)["retired"])   # the registry's own reader (not a view of the old file)
     except Exception:
         retired = set()
-    code, text = load_module("trace_hook").run_cli(state, args.ask, now, trace_scrub, fast=args.fast, as_json=args.json, html=wants_html,
+    now_ts = float(now()) if callable(now) else float(now)   # run_cli stitches against a timestamp; build_engine above takes the clock itself
+    code, text = load_module("trace_hook").run_cli(state, args.ask, now_ts, trace_scrub, fast=args.fast, as_json=args.json, html=wants_html,
                                                    v2_factory=v2_factory, session_of=session_of, retired=retired)
     if code != 0 or not wants_html:
         print(text, file=sys.stdout if code == 0 else sys.stderr)
