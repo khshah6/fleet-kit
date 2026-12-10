@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bin"))
+from support.core import Base  # noqa: E402
 import ui_server  # noqa: E402
 import ui_view  # noqa: E402
 
@@ -27,10 +28,11 @@ def scrub(value, limit):
     return " ".join(value.split())[:limit]
 
 
-class UiWorld(unittest.TestCase):
+class UiWorld(Base):
     decisions = None
 
     def setUp(self):
+        super().setUp()
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         self.state = Path(self.dir.name)
@@ -87,7 +89,7 @@ class UiWorld(unittest.TestCase):
                             self.good_headers() if headers is None else headers, host)
 
 
-class TestAnswer(UiWorld):
+class TestUiAnswer(UiWorld):
     def test_allow_is_delivered_once_and_a_second_click_is_settled(self):          # S2, S3
         status, body, _ = self.post(value="allow")
         self.assertEqual(status, 200, body)
@@ -125,7 +127,7 @@ class TestAnswer(UiWorld):
         self.assertEqual(self.replies, [])
 
 
-class TestOtherTiers(UiWorld):
+class TestUiOtherTiers(UiWorld):
     decisions = [dict(PERM, id="cos-perm", tier="cos"), dict(PERM, id="batch", kind="issue")]
 
     def test_another_tier_or_kind_is_refused(self):
@@ -134,7 +136,7 @@ class TestOtherTiers(UiWorld):
         self.assertEqual(self.replies, [])
 
 
-class TestRefusals(UiWorld):
+class TestUiRefusals(UiWorld):
     def test_every_forged_request_is_refused_and_sends_nothing(self):                # S4
         cases = {
             "wrong origin": dict(headers=self.good_headers(Origin="http://evil.example")),
@@ -175,7 +177,7 @@ class TestRefusals(UiWorld):
         self.assertNotRegex(body.decode(), r"https?://")
 
 
-class TestBind(unittest.TestCase):
+class TestUiBind(Base):
     def test_it_listens_on_loopback_only_and_has_no_host_option(self):               # S5
         with tempfile.TemporaryDirectory() as d:
             server = ui_server.Server(d, scrub, lambda *a: (True, ""), port=0)
@@ -202,7 +204,7 @@ class TestBind(unittest.TestCase):
         self.assertEqual(len(err.getvalue().strip().splitlines()), 1)
 
 
-class TestLive(UiWorld):
+class TestUiLive(UiWorld):
     def read_event(self, resp, timeout=5):
         deadline = time.time() + timeout
         buf = b""
@@ -278,7 +280,7 @@ class TestLive(UiWorld):
                 path.unlink()
 
 
-class TestAnswerCommand(unittest.TestCase):
+class TestUiAnswerCommand(Base):
     def test_the_command_runs_the_existing_answer_verb_with_the_ui_marker_and_is_bounded(self):
         with tempfile.TemporaryDirectory() as d:
             fake = Path(d) / "entry"
@@ -292,7 +294,7 @@ class TestAnswerCommand(unittest.TestCase):
             self.assertEqual(ui_server.run_answer_command(str(Path(d) / "missing"), "x", "deny", env={})[0], False)
 
 
-class TestScope(unittest.TestCase):
+class TestUiScope(Base):
     def test_the_new_source_imports_only_the_standard_library_and_names_no_url(self):   # U3
         stdlib = set(sys.stdlib_module_names) if hasattr(sys, "stdlib_module_names") else None
         for name in ("ui_view.py", "ui_server.py"):
