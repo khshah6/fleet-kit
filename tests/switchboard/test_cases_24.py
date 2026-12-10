@@ -299,6 +299,8 @@ class FakeGitHub:
             return self.pulls.get(int(parts[1]), {})
         if parts[0] == "pulls" and parts[2:] == ["reviews"]:
             return self.reviews.get(int(parts[1]), [])
+        if parts[0] == "pulls" and parts[2:] == ["comments"]:
+            return self.since(self.__dict__.setdefault("inline", {}).get(int(parts[1]), []), query)
         if parts[0] == "commits" and parts[2:] == ["check-suites"]:
             return {"check_suites": [s for s in self.suites if s["sha"] == parts[1]]}
         if path == "actions/runs":
