@@ -198,9 +198,9 @@ class Tracer:
         agent = state["agents"].get(name)
         if agent is None or agent.get("span") is None or not agent.get("observed"):
             parent = root["span_id"]
-            if role != "orchestrator" and isinstance(boss, str) and boss and boss != name:
+            if role != self.model.ORCHESTRATOR and isinstance(boss, str) and boss and boss != name:
                 parent = self._ensure_orchestrator(ask, state, boss, now)["span_id"]
-            kind = self.model.ORCHESTRATOR if role == "orchestrator" else self.model.WORKER
+            kind = self.model.ORCHESTRATOR if role == self.model.ORCHESTRATOR else self.model.WORKER
             if agent is not None and agent.get("span") is not None:   # the orchestrator span made on demand: now observed
                 agent["observed"], agent["missed"], agent["seen"] = True, 0, now
             else:
