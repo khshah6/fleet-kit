@@ -17,6 +17,7 @@ permissions:
   - {action: edit, resource: "/private/var/folders/*/T/opencode/*", effect: allow}
   - {action: external_directory, resource: "/private/var/folders/*/T/opencode*", effect: allow}
   - {action: external_directory, resource: "/Users/*/Code/*", effect: allow}
+  - {action: external_directory, resource: "/Users/*/code/*", effect: allow}
   - {action: external_directory, resource: "/Users/*/.config/fleet-switchboard*", effect: allow}
   - {action: external_directory, resource: "/Users/*/.local/state/fleet-switchboard*", effect: allow}
   - {action: external_directory, resource: "/Users/*/.config/opencode*", effect: allow}
@@ -55,6 +56,13 @@ permissions:
   - {action: shell, resource: "fleet-switchboard impact clear * --under-order *", effect: allow}
   - {action: shell, resource: "fleet-switchboard pr-explain *", effect: allow}
   - {action: shell, resource: "fleet-switchboard agents verify*", effect: allow}
+  - {action: shell, resource: "fleet-switchboard read *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard floor *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard inspect *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard policy-report *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard waiting-on *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard hud *", effect: allow}
+  - {action: shell, resource: "fleet-switchboard skills check*", effect: allow}
   - {action: shell, resource: "gh * view *", effect: allow}
   - {action: shell, resource: "gh * list *", effect: allow}
   - {action: shell, resource: "gh * status *", effect: allow}
@@ -83,6 +91,13 @@ permissions:
   - {action: shell, resource: "az * query *", effect: allow}
   - {action: shell, resource: "jq *", effect: allow}
   - {action: shell, resource: "grep *", effect: allow}
+  - {action: shell, resource: "rg *", effect: allow}
+  - {action: shell, resource: "find *", effect: allow}
+  - {action: shell, resource: "which *", effect: allow}
+  - {action: shell, resource: "pwd", effect: allow}
+  - {action: shell, resource: "ps *", effect: allow}
+  - {action: shell, resource: "df *", effect: allow}
+  - {action: shell, resource: "du *", effect: allow}
   - {action: shell, resource: "cut *", effect: allow}
   - {action: shell, resource: "head *", effect: allow}
   - {action: shell, resource: "tail *", effect: allow}

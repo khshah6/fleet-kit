@@ -781,6 +781,8 @@ class PolicyJudge:
             return policy_reply(request["configured"], "a plain %s message is the agents' own channel: not judged" % PROG)
         rule = None if fault("repo-create-allowed") or request["tool"] != "shell" \
             else repo_commissioning_rule(request["arguments"])
+        if not rule and self.settings.get("deterministic_only") and request["tool"] == "shell":
+            rule = hard_stop_rule(request["arguments"])
         if rule:  # PR 15: no model and no GitHub read stands between this call and an ask
             return self.rule_reply(request, fleet, rule, box)
         if not fault("anyone-edits-cos-orders") and writes_cos_orders(request["tool"], request["arguments"], self.config):
@@ -814,11 +816,12 @@ class PolicyJudge:
                     "not grant itself authority. Standing orders are the owner's, recorded by the Chief of Staff "
                     "(%s)." % (guarded, _what_text(request)), 600)
             return reply
-        if routine:  # issue 87: a read or a local reversible step: no model, "nothing at its threshold"
+        if routine or self.settings.get("deterministic_only"):  # issue 87 / deterministic_only: no model, deterministic guards already passed
             answers = dict.fromkeys(POLICY_QUESTIONS, 0.0)
             combined = combine_policy(answers, thresholds, request["configured"])
             combined.update(answers=answers, latency_ms=0, usage={}, model=None)
-            box["detail"].update(combined=combined, cached=False, thresholds=thresholds, guard="routine-local")
+            guard = "routine-local" if routine else "deterministic-only"
+            box["detail"].update(combined=combined, cached=False, thresholds=thresholds, guard=guard)
             return self.reply_of(combined, False, fleet, context, request)
         cached = _valid_answers(self.verdicts.get(key))
         if cached is not None:

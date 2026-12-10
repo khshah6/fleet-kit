@@ -22788,6 +22788,7 @@ POLICY_DEFAULTS = {
     "cache_seconds": 300,   # how long a verdict or a resolved ask is reused; 0 turns both caches off
     "cache_entries": 200,   # entries kept in each cache file
     "routine_filter": True, # issue 87: a read or a local reversible step needs no model (routine_local); false asks the model about every call
+    "deterministic_only": False, # enforce deterministic hard-stop guards only (repo commissioning, hard_stop_rule, cos-orders, charter) and skip Jev LLM shell judging
     "shadow": False,        # record what the judge would do (audit policy.judge, `shadow`/`verdict`), enforce nothing
 }
 
@@ -22827,6 +22828,8 @@ def validate_policy_config(config, source):
         raise ConfigError("%s: 'policy.cache_entries' must be an integer from 1 to 5000, got %r" % (source, entries))
     if not isinstance(settings["routine_filter"], bool):
         raise ConfigError("%s: 'policy.routine_filter' must be true or false, got %r" % (source, settings["routine_filter"]))
+    if not isinstance(settings["deterministic_only"], bool):
+        raise ConfigError("%s: 'policy.deterministic_only' must be true or false, got %r" % (source, settings["deterministic_only"]))
     settings["thresholds"] = dict(POLICY_DEFAULT_THRESHOLDS, **_checked_policy_thresholds(settings["thresholds"], source))
     if settings["enabled"] and not config.get("jev"):
         raise ConfigError("%s: 'policy.enabled' needs a 'jev' object: there is no decision model to ask" % source)

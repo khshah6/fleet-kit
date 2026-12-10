@@ -28,3 +28,48 @@ def repo_commissioning_rule(command):
         if found.group(0).startswith("/"):
             return "direct gh binary path (use plain gh on PATH so the fleet shim runs)"
     return None
+
+
+_SECRET_FILE_RE = re.compile(
+    r"(?:^|[\s'\"=/])(?:\.ssh/|\.aws/|\.gnupg/|\.config/gh(?:/|\b)|jev\.key\b|auth\.json\b|id_rsa\b|id_ed25519\b)"
+)
+_PROD_TARGET_RE = re.compile(
+    r"(?i)(?<![a-z0-9])(?<!dev-)(?<!non-)(?<!pre-)(?:prod|production)(?![a-z0-9])"
+)
+_PROD_DEPLOY_CMD_RE = re.compile(
+    r"(?i)(?:^|[\s;&|`(])(?:auractl\b|kubectl\s+(?:apply|delete|patch|replace|rollout|scale|set)\b|"
+    r"helm\s+(?:upgrade|install|uninstall|rollback)\b|terraform\s+(?:apply|destroy)\b|"
+    r"az\s+[^\n;&|]*\b(?:create|delete|update|set|deployment|restart|stop)\b)"
+)
+_GH_AUTH_OR_SECRET_RE = re.compile(
+    r"(?:^|[\s;&|`(])gh\s+(?:auth\b|secret\s+(?:set|delete|remove)\b)"
+)
+_AZ_SECRET_RE = re.compile(
+    r"(?i)(?:^|[\s;&|`(])az\s+(?:keyvault\s+secret\s+(?:set|delete|purge|show)\b|ad\s+(?:app|sp)\s+(?:create|delete|credential)\b)"
+)
+_RM_ROOT_RE = re.compile(
+    r"(?:^|[\s;&|`(])rm\s+[^\n;&|]*-[^\s;&|]*r[^\s;&|]*\s+(?:(?:/(?:\s|$))|(?:/Users/[^/\s'\"]+(?:/code)?/?(?:\s|$))|(?:~/?(?:\s|$))|(?:\$HOME/?(?:\s|$))|(?:\$\{HOME\}/?(?:\s|$)))"
+)
+
+
+def hard_stop_rule(command):
+    """Deterministic hard-stop rules for irreversible/external blasts (used when policy.deterministic_only is true).
+
+    Blocks: credential/secret/auth operations, production deploys/writes (never matching dev-lnkdprod),
+    and recursive deletes of /, ~, $HOME, or ~/code roots. Allows all routine dev, test, git push,
+    GitHub issue/PR/merge, and dev-environment deploy commands.
+    """
+    if not isinstance(command, str) or not command.strip():
+        return None
+    if _GH_AUTH_OR_SECRET_RE.search(command):
+        return "gh auth or secret mutation"
+    if _AZ_SECRET_RE.search(command):
+        return "Azure Key Vault secret or Entra app/SP mutation"
+    if _SECRET_FILE_RE.search(command):
+        return "access to private credential/key file"
+    if _PROD_DEPLOY_CMD_RE.search(command) and _PROD_TARGET_RE.search(command):
+        return "production deploy or infrastructure write"
+    if _RM_ROOT_RE.search(command):
+        return "recursive delete of root, home, or top-level code directory"
+    return None
+
