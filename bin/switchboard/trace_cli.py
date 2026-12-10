@@ -55,7 +55,7 @@ def trace_tick(engine, discovery):
     try:
         tracer = getattr(engine, "_tracer", None)
         if tracer is None:
-            tracer = engine._tracer = load_module("trace_hook").Tracer(engine.state_dir, trace_scrub, lambda o: hold_kind_code(engine, o), _trace_repo_of(engine))
+            tracer = engine._tracer = load_module("trace_hook").Tracer(engine.state_dir, trace_scrub, lambda o: hold_kind_code(engine, o), _trace_repo_of(engine), boss_name)
         now = engine.now()
         tracer.tick(discovery, now)
         closed = [load_module("trace_hook").parse_ask(k) for k in list(getattr(engine, "closed_issues", {}) or {})]

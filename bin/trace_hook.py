@@ -59,11 +59,11 @@ def phase_of(status, block_kind):
 
 class Tracer:
     """One per daemon. `scrub(value)` cleans a string or a mapping; `kind_of(observation)` is the block kind (the daemon's `hold_kind_code`);
-    `repo_of(observation)` is the repository of the agent's ask or None."""
+    `repo_of(observation)` is the repository of the agent's ask or None; `boss_of(discovery, observation)` is the agent it reports to (the daemon's `boss_name`: the one reader of a boss)."""
 
-    def __init__(self, state_dir, scrub, kind_of, repo_of, enabled=True):
+    def __init__(self, state_dir, scrub, kind_of, repo_of, boss_of, enabled=True):
         self.model, self.store, self.stitch, self.summary = _fleetkit_trace()[:4]
-        self.state_dir, self.scrub, self.kind_of, self.repo_of, self.enabled = state_dir, scrub, kind_of, repo_of, enabled
+        self.state_dir, self.scrub, self.kind_of, self.repo_of, self.boss_of, self.enabled = state_dir, scrub, kind_of, repo_of, boss_of, enabled
         self.buffer = self.store.Buffer(state_dir)
         self.asks = {}            # (repo, issue) -> {"agents": {name: state}, "root": record, "adopted": bool}
         self.root_starts = {}     # (repo, issue) -> the epoch seconds its root span began, kept so a reopened root keeps its start
@@ -166,7 +166,7 @@ class Tracer:
             state = self._ask_state(ask, now)
             root = self._ensure_root(ask, state, now)
             for observation in observations:
-                self._fold_agent(ask, state, root, observation, now)
+                self._fold_agent(ask, state, root, observation, now, discovery)
         for ask, state in list(self.asks.items()):
             present = {o.name for o in seen.get(ask, ())}
             for name in list(state["agents"]):
@@ -190,11 +190,11 @@ class Tracer:
         if agent.get("span") is not None:
             self._emit(ask, self.model.closed(agent["span"], when))
 
-    def _fold_agent(self, ask, state, root, observation, now):
+    def _fold_agent(self, ask, state, root, observation, now, discovery):
         fleet = observation.fleet or {}
         name = str(observation.name)
         role = fleet.get("role") if isinstance(fleet.get("role"), str) else "worker"
-        boss = fleet.get("reports_to")
+        boss = self.boss_of(discovery, observation)
         agent = state["agents"].get(name)
         if agent is None or agent.get("span") is None or not agent.get("observed"):
             parent = root["span_id"]
