@@ -1,4 +1,4 @@
 {
  "command": "trace",
- "help": "usage: fleet-switchboard trace [-h] [--fast] [--json] ask positional arguments: ask The ask, as owner/repo#N options: -h, --help show this help message and exit --fast Phase durations and the stall breakdown only, no timeline --json Print the summary as JSON"
+ "help": "usage: fleet-switchboard trace [-h] [--fast] [--json] [--html [PATH]] ask positional arguments: ask The ask, as owner/repo#N options: -h, --help show this help message and exit --fast Phase durations and the stall breakdown only, no timeline --json Print the summary as JSON --html [PATH] Write one standalone HTML waterfall (no outside address) to PATH, or trace-<repo>-<n>.html here, instead of printing"
 }

@@ -7,8 +7,9 @@ an open `attributes` mapping and a reserved `events` list), one JSON line per sp
 Modules: `model` (ids, span records, the line codec), `store` (buffered private append, bounded read, retention), `stitch` (lines -> a tree),
 `summary` (the CLI text and JSON), `reader` (`list_traces`, `load_trace`: read-only, for a UI). Nothing here calls `gh`, OpenCode or the network, and nothing here knows the daemon: the caller hands over
 what it has already read, a clock, and the redaction function.
-Phase 2 adds turn and token figures as `attributes` keys of existing spans and an HTML renderer over `stitch`; neither changes the schema.
+Phase 2: `enrich` (turn and token figures as `attributes` keys of existing spans, read from OpenCode v2 lazily and cached when a worker retires) and `waterfall` (the
+standalone HTML renderer over `stitch`); neither changes the schema.
 """
 from __future__ import annotations
 
-__all__ = ["model", "reader", "store", "stitch", "summary"]
+__all__ = ["enrich", "model", "reader", "store", "stitch", "summary", "waterfall"]

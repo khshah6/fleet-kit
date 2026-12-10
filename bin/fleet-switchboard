@@ -4998,7 +4998,7 @@ def pane_health_pass(engine, now):
                         got = registry.retire(engine.state_dir, name, entry["by"], entry["reason"], auto=True, session=entry["session"], record=entry["record"], now=now)
                         if got["problem"]:
                             raise OSError(got["problem"])
-                    retired[name] = entry
+                    retired[name] = entry; trace_retire_snapshot(engine, name, entry["session"])   # ask #2
                     states.pop(name, None)
                     missing.pop(name, None)
                     if engine.audit is not None:
@@ -6491,7 +6491,7 @@ def cmd_retire(args, runner, now):
                         extra={"headless": headless_kept} if headless_kept is not None else None, now=int(now()))   # kept so `retire --undo` can put the record back
         if got["problem"]:
             raise LaunchError("the agent registry could not be written (%s): %s was not retired, try again" % (_one_line(got["problem"], 100), name))
-    data = read_pane_health(state)
+    trace_retire_snapshot(engine, name, session_of, seen); data = read_pane_health(state)   # ask #2: turn and token counts cached once (never raises)
     data["states"].pop(name, None)
     data["agents"].pop(name, None)   # pruned in the same step as the retire: the session is in retired.json
     data["missing"].pop(name, None)
