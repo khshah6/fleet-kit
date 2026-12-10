@@ -6,7 +6,12 @@
 # merged); otherwise they keep it and say why in one line. A `done` report only says a worktree is reclaimable. Never an unregistered worktree,
 # never a main checkout, never `--force`, never a branch. The kill switch is `worktree_reclaim.enabled: false` (and `on_done: false` for the done note).
 
+import hashlib
+import shutil
+import stat
+import sys
 from contextlib import contextmanager
+from pathlib import Path
 
 WORKTREES_FILE = "worktrees.json"
 WORKTREE_GIT_SECONDS = 20
@@ -15,6 +20,21 @@ WORKTREE_RECLAIM_MAX = 20     # worktrees looked at per call: a pass or a comman
 # Ignored files that are regenerable build output: deleting them with the worktree loses nothing. ANY OTHER ignored file (.env, local config, data)
 # is unrecoverable local state, so its worktree is kept.
 IGNORED_SAFE = ("node_modules", "__pycache__", ".pytest_cache", ".mypy_cache", ".ruff_cache", "dist", "build", ".venv", "venv", ".DS_Store", ".tox", "target")
+# Bazel output (#5): these names are regenerable wherever they sit; a top-level `bazel-*` entry is the convenience symlink Bazel makes and counts only
+# while it IS a symlink (a real file called bazel-notes is the person's). Recognising a name never follows it: nothing here reads through a link.
+BAZEL_OUTPUT_NAMES = (".bazel", "bazel-bin", "bazel-out", "bazel-testlogs")
+BAZEL_MARKERS = ("WORKSPACE", "WORKSPACE.bazel", "MODULE.bazel")
+BAZEL_SECONDS = 120           # the bound on one `bazel clean --expunge`
+AGENT_NAME_PATTERN = r"[a-z][a-z0-9_-]{0,31}"   # the agent-name rule (NAME_RE of the entry), kept here so the part reads no more of the entry
+CACHE_ENV = "FLEET_AGENT_CACHE"   # the pane wrapper turns it into XDG_CACHE_HOME
+
+
+def is_build_output(path, entry):
+    """True when the porcelain path `entry` (relative to worktree `path`) is regenerable build output: a known safe part, a .pyc, or Bazel output."""
+    parts = entry.strip("/").split("/")
+    if any(part in IGNORED_SAFE or part in BAZEL_OUTPUT_NAMES or part.endswith(".pyc") for part in parts):
+        return True
+    return parts[0].startswith("bazel-") and os.path.islink(os.path.join(path, parts[0]))
 
 
 def worktree_config(config):
@@ -59,16 +79,13 @@ def worktree_facts(runner, path):
     if status.returncode != 0:
         facts["why"] = "git status failed (%s)" % _one_line(status.stderr, 80)
         return facts
-    facts["dirty"] = [l for l in status.stdout.splitlines() if l.strip()
-                      and not (l.startswith("?? ") and any(part in IGNORED_SAFE or part.endswith(".pyc") for part in l[3:].strip("/").split("/")))]
-    facts["build_output"] = [l[3:] for l in status.stdout.splitlines() if l.startswith("?? ") and not l[3:].startswith('"')
-                             and any(part in IGNORED_SAFE or part.endswith(".pyc") for part in l[3:].strip("/").split("/"))]
+    facts["dirty"] = [l for l in status.stdout.splitlines() if l.strip() and not (l.startswith("?? ") and is_build_output(path, l[3:]))]
+    facts["build_output"] = [l[3:] for l in status.stdout.splitlines() if l.startswith("?? ") and not l[3:].startswith('"') and is_build_output(path, l[3:])]
     ignored = _git(runner, path, "status", "--porcelain", "--ignored", "--untracked-files=all")
     if ignored.returncode != 0:
         facts["why"] = "git could not list the ignored files (%s)" % _one_line(ignored.stderr, 80)
         return facts
-    facts["ignored"] = [l[3:] for l in ignored.stdout.splitlines() if l.startswith("!! ")
-                        and not any(part in IGNORED_SAFE or part.endswith(".pyc") for part in l[3:].strip("/").split("/"))]
+    facts["ignored"] = [l[3:] for l in ignored.stdout.splitlines() if l.startswith("!! ") and not is_build_output(path, l[3:])]
     contains = _git(runner, path, "branch", "-r", "--contains", "HEAD")
     if contains.returncode != 0:
         facts["why"] = "git could not say whether HEAD is pushed (%s)" % _one_line(contains.stderr, 80)
@@ -207,6 +224,131 @@ def worktree_session_in_use(engine, root):
     return None
 
 
+def worktree_cache_root(state_dir, agent, path):
+    """The isolated cache root of worktree `path` of `agent`: <state>/scratch/<agent>/cache/<key>, the key a hash of the worktree's real path, so launch and
+    reclaim derive the same directory and two worktrees never share one. None for a name or state that cannot make one."""
+    if state_dir is None or not isinstance(agent, str) or not re.fullmatch(AGENT_NAME_PATTERN, agent) or not isinstance(path, str) or not path:
+        return None
+    key = hashlib.sha256(os.path.realpath(path).encode("utf-8", "replace")).hexdigest()[:16]
+    return Path(state_dir) / "scratch" / agent / "cache" / key
+
+
+def _private_dir(path):
+    """A real directory of ours (never a link), made 0700 when missing. OSError when it is anything else."""
+    try:
+        os.mkdir(str(path), 0o700)
+    except FileExistsError:
+        pass
+    info = os.lstat(str(path))
+    if not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid():
+        raise OSError("%s is not a directory of ours" % path)
+
+
+def agent_cache_env(engine, name, directory):
+    """{FLEET_AGENT_CACHE, XDG_CACHE_HOME} naming the worktree's own cache root, made now (0700), when `directory` is a linked worktree; else {}. It fails
+    OPEN: a root that cannot be made leaves the prior environment, and one line says why (stderr and the audit); the worker is never lost over it."""
+    try:
+        if engine.state_dir is None or not isinstance(directory, str) or not os.path.isfile(os.path.join(directory, ".git")):
+            return {}
+        root = worktree_cache_root(engine.state_dir, name, directory)
+        if root is None:
+            return {}
+        base = Path(engine.state_dir) / "scratch" / name
+        for made in (base.parent, base, base / "cache", root):
+            _private_dir(made)
+        return {CACHE_ENV: str(root), "XDG_CACHE_HOME": str(root)}
+    except Exception as err:
+        reason = "no isolated cache root for %s (%s): it starts with the shared cache" % (name, _one_line(str(err), 100))
+        print("fleet-switchboard: %s" % reason, file=sys.stderr)
+        if getattr(engine, "audit", None) is not None:
+            try:
+                engine.audit.append(engine.actor, "launch.cache_isolation_skipped", name, {"directory": str(directory), "reason": reason})
+            except Exception:
+                pass
+        return {}
+
+
+def _rmtree_writable(root):
+    """Remove a tree that may hold read-only files (Bazel's output is read-only). Never follows a link: rmtree unlinks it."""
+    def fix(func, target, _info):
+        try:
+            os.chmod(os.path.dirname(target), 0o700)
+            if not os.path.islink(target):
+                os.chmod(target, 0o700)
+            func(target)
+        except OSError:
+            pass
+    for current, dirs, _files in os.walk(root):   # followlinks is False: a linked directory is not entered
+        for d in dirs:
+            full = os.path.join(current, d)
+            if not os.path.islink(full):
+                try:
+                    os.chmod(full, 0o700)
+                except OSError:
+                    pass
+    shutil.rmtree(root, onerror=fix)
+
+
+def teardown_cache_root(root):
+    """Remove ONLY `root` (a worktree's own isolated cache root). A missing root is not an error. Returns one phrase for the result line."""
+    if root is None:
+        return "no isolated cache root"
+    if not os.path.lexists(str(root)):
+        return "no isolated cache root at %s (nothing to remove)" % root
+    if os.path.islink(str(root)) or not os.path.isdir(str(root)):
+        return "isolated cache root %s kept (not a plain directory)" % root
+    try:
+        _rmtree_writable(str(root))
+    except OSError as err:
+        return "isolated cache root %s could not be removed (%s)" % (root, _one_line(str(err), 80))
+    return "isolated cache root %s removed" % root
+
+
+def bazel_problem(path, root):
+    """None when there is nothing to do or `bazel clean --expunge` ran cleanly in worktree `path` (under its isolated cache root `root` when it exists);
+    else the one-line reason the worktree is kept. Only with a workspace marker and bazel on the PATH; bounded by BAZEL_SECONDS."""
+    if not any(os.path.exists(os.path.join(path, marker)) for marker in BAZEL_MARKERS):
+        return None
+    binary = shutil.which("bazel")
+    if binary is None:
+        return None
+    env = dict(os.environ)
+    if root is not None and os.path.isdir(str(root)):
+        env["XDG_CACHE_HOME"] = str(root)
+    try:
+        done = subprocess.run([binary, "clean", "--expunge"], cwd=path, env=env, capture_output=True, text=True, timeout=BAZEL_SECONDS, stdin=subprocess.DEVNULL)
+    except subprocess.TimeoutExpired:
+        return "bazel clean --expunge did not finish in %d s" % BAZEL_SECONDS
+    except (OSError, subprocess.SubprocessError) as err:
+        return "bazel clean --expunge could not run (%s)" % _one_line(str(err), 80)
+    if done.returncode != 0:
+        return "bazel clean --expunge failed (exit %d: %s)" % (done.returncode, _one_line(done.stderr or done.stdout, 80))
+    return None
+
+
+def scratch_worktrees(engine, name):
+    """{path: entry} of the linked worktrees directly under <state>/scratch/<name>/ that are not registered: real directories (never a link) holding a `.git` file.
+    Bounded by WORKTREE_LOOK_MAX. They are judged by the same rules as a registered worktree."""
+    if engine.state_dir is None or not isinstance(name, str) or not re.fullmatch(AGENT_NAME_PATTERN, name):
+        return {}
+    base = os.path.join(os.path.realpath(str(engine.state_dir)), "scratch", name)
+    found = {}
+    try:
+        children = sorted(os.listdir(base))[:WORKTREE_LOOK_MAX]
+    except OSError:
+        return {}
+    for child in children:
+        full = os.path.join(base, child)
+        try:
+            info = os.lstat(full)
+            if not stat.S_ISDIR(info.st_mode) or not stat.S_ISREG(os.lstat(os.path.join(full, ".git")).st_mode):
+                continue
+        except OSError:
+            continue
+        found[full] = {"agent": name, "repo": None}
+    return found
+
+
 def reclaim_worktree(engine, runner, path, entry, apply=True):
     """(status, line) for ONE registered worktree: `removed`, `would-remove`, `kept` (with the reason), `gone` (the directory is already gone: the entry is
     dropped) or `refused` (not a linked worktree: never touched). Never forces, never removes a branch."""
@@ -233,23 +375,34 @@ def reclaim_worktree(engine, runner, path, entry, apply=True):
     if not apply:
         return "would-remove", "%s: would remove (clean, pushed; branch %s)" % (path, facts["branch"])
     root = os.path.realpath(path)   # untracked build output (target/ ...) is cleaned first: git refuses to remove a worktree that has untracked files
+    output_links = [q for q in facts.get("build_output", []) if "/" not in q.strip("/") and q.startswith("bazel-") and os.path.islink(os.path.join(path, q.strip("/")))]
     output = [q for q in facts.get("build_output", []) if not any(os.path.islink(os.path.join(path, *q.split("/")[:i + 1])) for i in range(len(q.split("/"))))
               and os.path.realpath(os.path.join(path, q)).startswith(root + os.sep)]   # never a symlink, never a path that leaves the worktree
     if output:
         cleaned = _git(runner, path, "clean", "-fdx", "--", *output)   # only those untracked paths: never a tracked file, never another path
         if cleaned.returncode != 0:
             return "kept", "%s: kept: the untracked build output could not be cleaned (%s)" % (path, _one_line(cleaned.stderr, 100))
+    cache_root = worktree_cache_root(engine.state_dir, agent, path)
+    problem = bazel_problem(path, cache_root)
+    if problem:
+        return "kept", "%s: kept: %s" % (path, problem)
+    for q in output_links:   # an untracked top-level bazel-* symlink: the LINK is unlinked, its target is never touched
+        try:
+            os.unlink(os.path.join(path, q.strip("/")))
+        except OSError:
+            pass
     again = _git(runner, path, "status", "--porcelain", "--untracked-files=all")   # the window between the check and the remove is as short as it can be
     if again.returncode != 0 or again.stdout.strip():
         return "kept", "%s: kept: it changed while it was being checked" % path
     done = _git(runner, facts["main"], "worktree", "remove", "--", str(path))
     if done.returncode != 0:
         return "kept", "%s: kept: git refused to remove it (%s)" % (path, _one_line(done.stderr, 100))
+    torn = teardown_cache_root(cache_root)
     stale = "" if _unregister_worktree(engine.state_dir, path) else "; the registry entry could not be dropped (it is harmless: the directory is gone)"
     if engine.audit is not None:
         engine.audit.append(engine.actor, "worktree.removed", agent or path, {"path": str(path), "branch": facts["branch"], "repo": entry.get("repo")})
     return "removed", ("%s: removed (clean, pushed; branch %s kept). The session of %s cannot be resumed from that directory: it is gone; "
-                       "the way back is a fresh launch under a new name%s") % (path, facts["branch"], _one_line(str(agent or "its worker"), 40), stale)
+                       "the way back is a fresh launch under a new name; %s%s") % (path, facts["branch"], _one_line(str(agent or "its worker"), 40), torn, stale)
 
 
 def reclaim_for_agent(engine, runner, name, apply=True, why="retired"):
@@ -257,6 +410,8 @@ def reclaim_for_agent(engine, runner, name, apply=True, why="retired"):
     if engine.state_dir is None:
         return []
     mine = {p: e for p, e in read_worktrees(engine.state_dir).items() if isinstance(e, dict) and e.get("agent") == name}
+    held = {os.path.realpath(p) for p in mine}
+    mine.update({p: e for p, e in scratch_worktrees(engine, name).items() if os.path.realpath(p) not in held})   # #5: linked worktrees inside its scratch directory
     if not mine:
         return []
     if not worktree_config(engine.config)["enabled"]:
@@ -300,6 +455,9 @@ def cmd_disk_reclaim_worktrees(args, runner, now):
     retired = registry_retired(state)
     registry = read_worktrees(state)
     todo = {p: e for p, e in registry.items() if isinstance(e, dict) and e.get("agent") in retired}
+    held = {os.path.realpath(p) for p in todo}
+    for gone in sorted(retired):   # #5: and the linked worktrees inside a retired agent's scratch directory
+        todo.update({p: e for p, e in scratch_worktrees(engine, gone).items() if os.path.realpath(p) not in held})
     removed = kept = 0
     by_reason = {}
     with worktree_sweep(engine):   # one session.list for the whole sweep
