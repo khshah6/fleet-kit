@@ -625,8 +625,19 @@ class PolicyRig:
 class TestPolicyConfig(Base):
     def test_off_by_default_with_documented_defaults(self):
         policy = sb.validate_config({})["policy"]
-        self.assertEqual(policy, {"enabled": False, "budget_ms": 1500, "thresholds": sb.POLICY_DEFAULT_THRESHOLDS, "routine_filter": True, "cache_seconds": 300,
+        self.assertEqual(policy, {"enabled": False, "budget_ms": 1500, "thresholds": sb.POLICY_DEFAULT_THRESHOLDS, "routine_filter": True, "deterministic_only": False, "cache_seconds": 300,
                                   "cache_entries": 200, "shadow": False})
+
+    def test_deterministic_only_validation_and_hard_stop_rule(self):
+        self.check_rejected({"deterministic_only": "yes"}, "policy.deterministic_only")
+        self.assertTrue(sb.validate_config({"policy": {"deterministic_only": True}})["policy"]["deterministic_only"])
+        self.assertIsNone(sb.hard_stop_rule("auractl deploy --env dev-lnkdprod --worker textio"))
+        self.assertIsNone(sb.hard_stop_rule("git push --no-verify --force-with-lease origin feat/x"))
+        self.assertIsNone(sb.hard_stop_rule("rm -rf /Users/kashah/code/aura-worktrees/w1"))
+        self.assertIsNotNone(sb.hard_stop_rule("auractl deploy --env prod --worker textio"))
+        self.assertIsNotNone(sb.hard_stop_rule("az containerapp update -n app -g rg-prod --image x"))
+        self.assertIsNotNone(sb.hard_stop_rule("gh auth login"))
+        self.assertIsNotNone(sb.hard_stop_rule("rm -rf /Users/kashah/code"))
 
     def check_rejected(self, policy, fragment, **extra):
         with self.assertRaises(sb.ConfigError) as caught:
