@@ -121,6 +121,8 @@ Kinds (the number is exact, except `size`, a ceiling with headroom: see rule 7):
 | `switchboard/engine.py` | `fleet-switchboard` | namespace | 1 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/facts.py` | `fleet-switchboard` | entry-import | 7 | the part relies on a standard-library module the entry imported; it gets its own import line |
 | `switchboard/facts.py` | `fleet-switchboard` | namespace | 5 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
+| `switchboard/trace_cli.py` | `fleet-switchboard` | entry-import | 3 | the part relies on a standard-library module the entry imported; it gets its own import line |
+| `switchboard/trace_cli.py` | `fleet-switchboard` | namespace | 4 | one namespace: the part reads the entry's names (`redact`, `redact_command_text`, `hold_kind_code`, `state_dir_path`); its rewiring gives it imports |
 | `switchboard/handoff.py` | `fleet-switchboard` | entry-import | 7 | the part relies on a standard-library module the entry imported; it gets its own import line |
 | `switchboard/launch_model.py` | `fleet-switchboard` | entry-import | 1 | the part relies on a standard-library module the entry imported; it gets its own import line |
 | `switchboard/launch_model.py` | `fleet-switchboard` | namespace | 1 | one namespace: the part reads the entry's `LaunchError` and `_one_line` |
@@ -179,7 +181,7 @@ Kinds (the number is exact, except `size`, a ceiling with headroom: see rule 7):
 | `switchboard/decisions_b.py` | `fleet-switchboard` | namespace | 24 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/import_v1.py` | `fleet-switchboard` | namespace | 14 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/judge.py` | `fleet-switchboard` | namespace | 11 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
-| `switchboard/judge_request.py` | `fleet-switchboard` | namespace | 15 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
+| `switchboard/judge_request.py` | `fleet-switchboard` | namespace | 16 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/plan_review.py` | `fleet-switchboard` | namespace | 23 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/plan_input.py` | `fleet-switchboard` | namespace | 14 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/review_laws_install.py` | `fleet-switchboard` | namespace | 4 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
@@ -288,6 +290,7 @@ A site is listed by the function it sits in and its kind, with a count: `import(
 | `switchboard/heavy_budget.py` | `_fleetkit_heavy_budget:__import__(relative)` | 1 | the one guarded import of the pure budget arithmetic (`fleetkit.switchboard.heavy_budget`), tried again once with the repository root on `sys.path`; a failure raises an `ImportError` (no legacy bodies) |
 | `push_watch.py` | `_fleetkit_push_watch:__import__(relative)` | 1 | the one import of the pure push-event functions (`fleetkit.switchboard.push_watch`), tried again once with the repository root on `sys.path`; a failure raises an ImportError naming the missing `fleetkit/` directory (legacy bodies deleted, Phase 3) |
 | `health_records.py` | `_fleetkit_records:__import__(relative)` | 1 | the one import of the pure health-record readers (`fleetkit.floor.records`), tried again once with the repository root on `sys.path` |
+| `trace_hook.py` | `_fleetkit_trace:__import__(non-constant)` | 1 | the one guarded import of the pure trace modules (`fleetkit.trace.model`, `store`, `stitch` and `summary`), tried again once with the repository root on `sys.path`; a failure raises an ImportError naming the missing `fleetkit/` directory (tracing is fail-open: the daemon notes it once and carries on) |
 | `switchboard/decision.py` | `_fleetkit_decision_facts:__import__(relative)` | 1 | the one guarded import of the pure fact readers (`fleetkit.decisions.facts`), tried again once with the repository root on `sys.path`; a failure raises ImportError (no fallback, Phase 3) |
 | `switchboard/installer.py` | `Installer.reaper_command_problem:exec_module` | 1 | uses an identifier of the import machinery (exec_module) |
 | `switchboard/installer.py` | `Installer.reaper_command_problem:import(importlib)` | 1 | imports a module that can load code by name, or one of its identifiers |
@@ -347,7 +350,7 @@ The record of which copies and legacy files were checked for removal, and why ea
 
 `fleetkit/` is the package the owner-approved ground-up refactor builds, as independent strangler slices: each slice adds one layer with parity tests against the code it will replace, and only then moves the production path over. `bin/` is untouched and is still the only production path: nothing in `bin/` imports `fleetkit` except the guarded, flag-gated shadow hook below, and nothing in `fleetkit` imports `bin/` or `tools/`. No `bin/` unit is changed to import `fleetkit` until its strangler slice lands with parity tests.
 
-Layer map (a layer imports only layers to its right, or itself; siblings of one tier never import each other; `core` imports nothing else from `fleetkit`): `cli -> {switchboard, hud} -> {decisions, floor, swarm} -> fsm4 -> fsm -> core`. `tests/switchboard/test_fleetkit_layers.py` enforces it from the syntax tree.
+Layer map (a layer imports only layers to its right, or itself; siblings of one tier never import each other; `core` imports nothing else from `fleetkit`): `cli -> {switchboard, hud} -> {decisions, floor, swarm, trace} -> fsm4 -> fsm -> core` (`trace` imports only the standard library today; it sits in the middle tier so a later renderer may use `core`). `tests/switchboard/test_fleetkit_layers.py` enforces it from the syntax tree.
 
 Who consumes each core module, and when: `fleetkit/core/clock.py` (`Clock`, `SystemClock`, `FakeClock`) and `fleetkit/core/safe_io.py` (bounded reads, atomic private writes) are consumed first by S1b (config and state) and then by S2 (`fleetkit/swarm`); S1b added `fleetkit/core/config.py` (`Settings`, `ConfigError`) and `fleetkit/core/state.py` (`StateStore`); S2 (`fleetkit/swarm`, pinned to floor-acp 0.1.4) is their first consumer: `Settings` is the one reader of the `FLOOR_*` environment contract of `docs/swarm.md`, and `tools/swarm_cli.py` is now a thin shim over `fleetkit.swarm` (it inserts the repo root into `sys.path` once, because the entry's loader does not) whose `_base` copy of the URL rule is deleted. The later slices consume the rest. `safe_io` will replace the private-file helpers of `bin/cloud_worker.py`, which keep working until that slice; `tests/switchboard/test_fleetkit_core.py` compares the writer's output with them.
 
@@ -423,7 +426,7 @@ fsm4 escalate veto (S4b-2a, called since S4b-2b): `authoritative_veto` in the sa
 
 ### fleetkit inventory (the real state)
 
-The packages are `fleetkit/core`, `fsm4`, `decisions`, `swarm`, `switchboard`, `hud` and `floor`; the `cli` layer of the layer map has no package yet. The directory is the list of modules, and the slice paragraphs above name each one with its parity test.
+The packages are `fleetkit/core`, `fsm4`, `decisions`, `swarm`, `switchboard`, `hud`, `floor` and `trace`; the `cli` layer of the layer map has no package yet. The directory is the list of modules, and the slice paragraphs above name each one with its parity test.
 
 Parity-test method: each slice has a `tests/switchboard/test_fleetkit_<module>.py` that runs the same inputs through the `bin/` or `tools/` code and the fleetkit copy and compares them; nothing moves until it passes.
 
@@ -461,3 +464,5 @@ Test split inventory (fk-t65, closing task of the test split; no class moves): t
 The common cause is a shared base or fake (`Base`, `LedgerBase`, `World`, the fake herdr, `gh` and opencode paths) that other classes still use: it moves to a `support` module first, then its classes follow. Those moves are for the lanes' next test tasks.
 
 Next part cuts, in order (the sizes come from the tool): `GitHubHub`, then `GhAccounts`, then the contiguous groups `impact_*`, `gates_*`, `epic_*`, and `HerdrClient` with `EventFeed`, one part per task; the `cmd_*` handlers last, grouped by the `add_*` section that registers them, because they read the most entry names. Each cut trips `TestTheEntryGuard`, `TestArchitectureDocument` (a part row and the namespace rows), the manifest `bin/fleet-switchboard.parts`, the size ceilings, and `tools/derive-closure --write` when a closure definition moves. The other entry functions call the moved names in the one namespace, so a byte-for-byte cut needs no import change.
+
+trace (ask #2, Phase 1): `fleetkit/trace/` is the stdlib-only model, store, stitcher and summary of ask tracing; `bin/trace_hook.py` is its one daemon-side unit (spans from what a pass already read, no `gh` or OpenCode call, private local files in `state/traces/` kept 30 days, 10 MB per ask, gzipped when the ask closes) and the `fleet-switchboard trace <owner/repo#N> [--fast] [--json]` command. Never posted to GitHub.

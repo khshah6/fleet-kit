@@ -828,7 +828,14 @@ class PolicyJudge:
             box["stage"] = "asking the decision model"
             state = self.state_of(request, fleet, context)
             box["detail"]["state"] = state
+            asked_at = time.time()
             combined = judge_tool_call(self.jev, request["configured"], state, thresholds)
+            try:   # ask #2: a `blocked.judge` span, written after the reply; fail-open, no extra call
+                if context["issue"] is not None and fleet.get("repo"):
+                    load_module("trace_hook").note_judge(self.verdicts.path.parent, trace_scrub, fleet["repo"], context["issue"], fleet["name"],
+                                                         asked_at, time.time(), combined.get("outcome"))
+            except Exception:
+                pass
             if "answers" in combined:
                 self.verdicts.put(key, {"answers": combined["answers"]})
         box["detail"].update(combined=combined, cached=cached is not None, thresholds=thresholds)
