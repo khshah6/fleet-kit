@@ -4106,6 +4106,7 @@ def launch_agent(engine, name, agent, directory, workspace, role=None, reports_t
     env.update(view_env(role, repo or (engine.config.get("intent_repo") if charter else None)))  # PR 18
     env.update(agent_tmp_env(engine, name))   # #767: before the session exists, so a failure leaves nothing started
     env.update(agent_scratch_env(engine, name))   # #1329: likewise
+    env.update(agent_cache_env(engine, name, directory))   # #5: a worktree's own cache root
     brief = scratch_brief(brief, env[SCRATCH_ENV])
     accounts = getattr(engine, "accounts", None)
     if repo and accounts is not None:  # PR 15: the agent works as its repo's gh account, and as nobody else
@@ -4375,6 +4376,7 @@ def resume_agent(engine, name, session_id, workspace, patience=LAUNCH_PATIENCE, 
     env.update(view_env(fleet.get("role"), repo))  # PR 18
     env.update(agent_tmp_env(engine, name))   # #767
     env.update(agent_scratch_env(engine, name))   # #1329
+    env.update(agent_cache_env(engine, name, directory))   # #5
     accounts = getattr(engine, "accounts", None)
     if fleet.get("repo") and accounts is not None:
         try:
@@ -23967,7 +23969,7 @@ PRIVATE_WRAPPER_TEXT = """#!/bin/sh
 GH_FOR_AGENTS=$(GH_CONFIG_DIR={gh_config} {gh} auth token {gh_user_flag} 2>/dev/null)
 PROFILE={profile}
 export XDG_CONFIG_HOME="$PROFILE/config" XDG_DATA_HOME="$PROFILE/data"
-export XDG_STATE_HOME="$PROFILE/state" XDG_CACHE_HOME="$PROFILE/cache"
+export XDG_STATE_HOME="$PROFILE/state" XDG_CACHE_HOME="${{FLEET_AGENT_CACHE:-$PROFILE/cache}}"
 export TMPDIR="${{FLEET_AGENT_TMPDIR:-$PROFILE/tmp}}"
 # XDG alone leaves `home` live: v2 would load your skills. herdr's OpenCode integration is written under
 # $HOME/.config/opencode, which install links to this profile's opencode directory.
