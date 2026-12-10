@@ -634,9 +634,13 @@ class TestPolicyConfig(Base):
         self.assertIsNone(sb.hard_stop_rule("auractl deploy --env dev-lnkdprod --worker textio"))
         self.assertIsNone(sb.hard_stop_rule("git push --no-verify --force-with-lease origin feat/x"))
         self.assertIsNone(sb.hard_stop_rule("rm -rf /Users/kashah/code/aura-worktrees/w1"))
+        self.assertIsNone(sb.hard_stop_rule('fleet-switchboard decisions escalate x --reason "needs gh auth refresh"'))
+        self.assertIsNone(sb.repo_commissioning_rule('grep -n "GH_TOKEN" /Users/kashah/code/fleet-kit/shims/gh 2>&1 | head -30'))
+        self.assertIsNotNone(sb.repo_commissioning_rule("/opt/homebrew/bin/gh issue view 1"))
         self.assertIsNotNone(sb.hard_stop_rule("auractl deploy --env prod --worker textio"))
         self.assertIsNotNone(sb.hard_stop_rule("az containerapp update -n app -g rg-prod --image x"))
         self.assertIsNotNone(sb.hard_stop_rule("gh auth login"))
+        self.assertIsNotNone(sb.hard_stop_rule("echo $(cat ~/.ssh/id_rsa)"))
         self.assertIsNotNone(sb.hard_stop_rule("rm -rf /Users/kashah/code"))
 
     def check_rejected(self, policy, fragment, **extra):
