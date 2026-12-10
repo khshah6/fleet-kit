@@ -7,6 +7,8 @@ Test input table (every input and outside call of fleetkit/trace/enrich.py, wate
   - a span name, agent and attribute with markup or a secret: TestWaterfall
   - the HTML file and its references: TestWaterfall
 """
+import contextlib
+import io
 import json
 import os
 import re
@@ -201,6 +203,41 @@ class TestWaterfall(TraceCase):
         page = self.html()
         for left, width in re.findall(r"left:([\d.]+)%;width:([\d.]+)%", page):
             self.assertLessEqual(float(left) + float(width), 100.001)
+
+
+class TestTraceCommandClock(TraceCase):
+    """`cmd_trace` receives the clock as a callable and must hand `run_cli` a timestamp: an open span is measured against it."""
+
+    def setUp(self):
+        super().setUp()
+        self.make_trace()   # the last span stays open
+        self.assertTrue(any(r["end_unix_nano"] is None for r in self.records()))
+        old = os.environ.get("XDG_STATE_HOME")
+        self.addCleanup(lambda: os.environ.pop("XDG_STATE_HOME", None) if old is None else os.environ.__setitem__("XDG_STATE_HOME", old))
+        root = Path(self.tmp.name) / "xdg"
+        (root / "fleet-switchboard").mkdir(parents=True)
+        os.environ["XDG_STATE_HOME"] = str(root)
+        for entry in self.state.iterdir():
+            os.rename(entry, root / "fleet-switchboard" / entry.name)
+
+    def args(self, html=None):
+        import argparse
+        return argparse.Namespace(ask="acme/api#42", fast=False, json=False, html=html)
+
+    def test_text_output_with_a_callable_clock(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = sb.cmd_trace(self.args(), None, time.time)
+        self.assertEqual(code, 0)
+        self.assertIn("acme/api#42", out.getvalue())
+
+    def test_html_output_with_a_callable_clock(self):
+        path = Path(self.tmp.name) / "trace.html"
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = sb.cmd_trace(self.args(html=str(path)), None, lambda: 2000.0)
+        self.assertEqual(code, 0)
+        self.assertIn("<html", path.read_text(encoding="utf-8").lower())
 
 
 class TestPhase2Units(unittest.TestCase):
