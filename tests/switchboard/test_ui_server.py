@@ -27,7 +27,7 @@ def scrub(value, limit):
     return " ".join(value.split())[:limit]
 
 
-class World(unittest.TestCase):
+class UiWorld(unittest.TestCase):
     decisions = None
 
     def setUp(self):
@@ -87,7 +87,7 @@ class World(unittest.TestCase):
                             self.good_headers() if headers is None else headers, host)
 
 
-class TestAnswer(World):
+class TestAnswer(UiWorld):
     def test_allow_is_delivered_once_and_a_second_click_is_settled(self):          # S2, S3
         status, body, _ = self.post(value="allow")
         self.assertEqual(status, 200, body)
@@ -125,7 +125,7 @@ class TestAnswer(World):
         self.assertEqual(self.replies, [])
 
 
-class TestOtherTiers(World):
+class TestOtherTiers(UiWorld):
     decisions = [dict(PERM, id="cos-perm", tier="cos"), dict(PERM, id="batch", kind="issue")]
 
     def test_another_tier_or_kind_is_refused(self):
@@ -134,7 +134,7 @@ class TestOtherTiers(World):
         self.assertEqual(self.replies, [])
 
 
-class TestRefusals(World):
+class TestRefusals(UiWorld):
     def test_every_forged_request_is_refused_and_sends_nothing(self):                # S4
         cases = {
             "wrong origin": dict(headers=self.good_headers(Origin="http://evil.example")),
@@ -202,7 +202,7 @@ class TestBind(unittest.TestCase):
         self.assertEqual(len(err.getvalue().strip().splitlines()), 1)
 
 
-class TestLive(World):
+class TestLive(UiWorld):
     def read_event(self, resp, timeout=5):
         deadline = time.time() + timeout
         buf = b""
