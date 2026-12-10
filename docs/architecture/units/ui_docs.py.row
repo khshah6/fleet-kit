@@ -1,0 +1,1 @@
+| `ui_docs.py` | 2 | the docs viewer of the local web app: one safe read of a local document under fixed roots, or a 403 or 404 | |
