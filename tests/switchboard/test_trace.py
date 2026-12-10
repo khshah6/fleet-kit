@@ -47,7 +47,7 @@ def discovery(*observations):
 
 
 def new_tracer(state, kind_of=lambda o: "permission", scrub=None):
-    return hook.Tracer(state, scrub or sb.trace_scrub, kind_of, lambda o: (o.fleet or {}).get("repo"))
+    return hook.Tracer(state, scrub or sb.trace_scrub, kind_of, lambda o: (o.fleet or {}).get("repo"), lambda d, o: (o.fleet or {}).get("reports_to"))
 
 
 class StateCase(unittest.TestCase):

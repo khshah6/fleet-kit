@@ -28,7 +28,7 @@ def trace_tick(engine, discovery):
             default = engine.config.get("intent_repo")
             tracer = engine._tracer = load_module("trace_hook").Tracer(
                 engine.state_dir, trace_scrub, lambda o: hold_kind_code(engine, o),
-                lambda o: (o.fleet or {}).get("repo") or (default if (o.fleet or {}).get("charter") else None))
+                lambda o: (o.fleet or {}).get("repo") or (default if (o.fleet or {}).get("charter") else None), boss_name)
         now = engine.now()
         tracer.tick(discovery, now)
         closed = [load_module("trace_hook").parse_ask(k) for k in list(getattr(engine, "closed_issues", {}) or {})]
