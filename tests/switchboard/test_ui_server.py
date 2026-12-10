@@ -183,9 +183,12 @@ class TestBind(unittest.TestCase):
                 self.assertEqual(server.httpd.server_address[0], "127.0.0.1")
             finally:
                 server.httpd.server_close()
-        source = (ENTRY).read_text()
-        registrar = re.search(r"def add_ui_parsers\(sub\):.*?\n\n\n", source, re.S).group(0)
-        self.assertNotRegex(registrar, r"--host|--bind|--address")
+        tree = ast.parse((REPO / "bin" / "switchboard" / "ui_cmd.py").read_text())
+        registrar = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "add_ui_parsers")
+        options = [a.value for c in ast.walk(registrar) if isinstance(c, ast.Call) and getattr(c.func, "attr", "") == "add_argument"
+                   for a in c.args if isinstance(a, ast.Constant)]
+        self.assertIn("--port", options)
+        self.assertEqual([o for o in options if re.search(r"host|bind|addr|interface", o)], [])
         self.assertEqual(ui_server.BIND, "127.0.0.1")
 
     def test_a_taken_port_fails_in_one_line(self):
@@ -303,12 +306,14 @@ class TestScope(unittest.TestCase):
                     self.assertNotRegex(node.value, r"https?://(?!\S*%d)", "%s names a URL" % name) if "%d" not in node.value else None
 
     def test_the_daemon_never_reaches_the_ui(self):                                  # U1
-        tree = ast.parse(ENTRY.read_text())
-        users = [fn.name for fn in ast.walk(tree) if isinstance(fn, ast.FunctionDef) and any(
-            isinstance(n, ast.Constant) and n.value in ("ui_server", "ui_view") for n in ast.walk(fn))]
-        self.assertEqual(users, ["cmd_ui"])
-        for part in (REPO / "bin" / "switchboard").glob("*.py"):
-            self.assertNotIn("ui_server", part.read_text(), part.name)
+        sources = {ENTRY.name: ENTRY.read_text()}
+        sources.update({p.name: p.read_text() for p in (REPO / "bin" / "switchboard").glob("*.py")})
+        users = []
+        for name, text in sources.items():
+            for fn in ast.walk(ast.parse(text)):
+                if isinstance(fn, ast.FunctionDef) and any(isinstance(n, ast.Constant) and n.value in ("ui_server", "ui_view") for n in ast.walk(fn)):
+                    users.append((name, fn.name))
+        self.assertEqual(users, [("ui_cmd.py", "cmd_ui")])
 
     def test_the_view_shapes_a_source_that_never_read_as_unreadable_and_empty(self):
         snap = ui_view.shape_snapshot(None, "unreadable", None, "unreadable", scrub)
