@@ -1,4 +1,4 @@
-"""Ask-level tracing for the daemon (ask #2, Phase 1): turns what each pass has ALREADY read into spans, and serves `fleet-switchboard trace`.
+"""Ask-level tracing for the daemon (ask #2, Phase 1; Phase 2 adds `snapshot_retire` and the lazy turn and token figures of `run_cli`): turns what each pass has ALREADY read into spans, and serves `fleet-switchboard trace`.
 
 The pure model, store, stitcher and summary are `fleetkit/trace/` (imported once, guarded). This module is the glue and holds the policy:
 
@@ -18,7 +18,7 @@ import os
 import sys
 import threading
 
-_FLEETKIT_TRACE = []   # [(model, store, stitch, summary)] once resolved
+_FLEETKIT_TRACE = []   # [(model, store, stitch, summary, enrich, waterfall)] once resolved
 
 
 def _fleetkit_trace():
@@ -32,7 +32,7 @@ def _fleetkit_trace():
     found = None
     for attempt in (1, 2):
         try:
-            found = tuple(__import__("fleetkit.trace." + name, fromlist=["x"]) for name in ("model", "store", "stitch", "summary"))
+            found = tuple(__import__("fleetkit.trace." + name, fromlist=["x"]) for name in ("model", "store", "stitch", "summary", "enrich", "waterfall"))
             break
         except ImportError:
             if attempt == 2 or roots[0] in sys.path:
@@ -62,7 +62,7 @@ class Tracer:
     `repo_of(observation)` is the repository of the agent's ask or None."""
 
     def __init__(self, state_dir, scrub, kind_of, repo_of, enabled=True):
-        self.model, self.store, self.stitch, self.summary = _fleetkit_trace()
+        self.model, self.store, self.stitch, self.summary = _fleetkit_trace()[:4]
         self.state_dir, self.scrub, self.kind_of, self.repo_of, self.enabled = state_dir, scrub, kind_of, repo_of, enabled
         self.buffer = self.store.Buffer(state_dir)
         self.asks = {}            # (repo, issue) -> {"agents": {name: state}, "root": record, "adopted": bool}
@@ -217,6 +217,13 @@ class Tracer:
             if want is not None:
                 self._open_phase(ask, state, agent, want, now, {"block": block} if block else None)
 
+    def ask_of_agent(self, name):
+        """(repo, issue) of the ask this tracer last saw `name` work on, or None. Memory only: no read."""
+        for ask, state in self.asks.items():
+            if name in state["agents"]:
+                return ask
+        return None
+
     # -- other writers
 
     def maintain(self, now, closed_asks=()):
@@ -269,10 +276,21 @@ def parse_ask(text):
     return repo, int(number)
 
 
-def run_cli(state_dir, ask_text, now, scrub, fast=False, as_json=False):
-    """`trace <repo#ask> [--fast] [--json]`: (exit status, text). 1 with a "no trace" line when the ask has no readable trace. Never raises."""
+def snapshot_retire(state_dir, v2, repo, ask_number, agent_name, session, now):
+    """A worker has retired: cache its turn and token counts once (fleetkit/trace/enrich.py). This is the ONE place that asks v2 for a retired worker, and a
+    worker already cached is not asked again. Returns a one-line note when there is no enrichment, else None. Fail-open."""
+    try:
+        return _fleetkit_trace()[4].snapshot_retire(state_dir, v2, repo, int(ask_number), agent_name, session, now)
+    except Exception:
+        return None
+
+
+def run_cli(state_dir, ask_text, now, scrub, fast=False, as_json=False, html=False, v2_factory=None, session_of=None, retired=()):
+    """`trace <repo#ask> [--fast] [--json] [--html]`: (exit status, text); with `html` the text is the whole standalone document. 1 with a "no trace" line when
+    the ask has no readable trace. Turn and token figures are read lazily here (not with `fast`): from the cache of retired workers, else one v2 call per live
+    worker through `v2_factory()` and `session_of(agent)`; with no client the output says so in one line. Never raises."""
     import json
-    model, store, stitch, summary = _fleetkit_trace()
+    model, store, stitch, summary, enrich, waterfall = _fleetkit_trace()
     parsed = parse_ask(ask_text)
     if parsed is None:
         return 2, "trace: not an ask: %s (use owner/repo#N)" % scrub(str(ask_text))[:80]
@@ -283,9 +301,16 @@ def run_cli(state_dir, ask_text, now, scrub, fast=False, as_json=False):
     if not found or not records:
         return 1, "no trace for %s%s" % (scrub(model.ask_key(*parsed)), " (the file holds no readable span)" if found else "")
     trace = stitch.stitch(records, now)
+    entries, notes = ({}, []) if fast else enrich.cold_entries(trace, state_dir, parsed[0], parsed[1], v2_factory, session_of, retired)
+    enrich.apply(trace, entries)
+    if html:
+        return 0, waterfall.render_html(trace, model.ask_key(*parsed), scrub)
     result = summary.summarise(trace, scrub, model.ask_key(*parsed), skipped)
     if fast or as_json:
         result = dict(result, timeline=[]) if fast else result
     if as_json:
-        return 0, json.dumps(result, sort_keys=True, indent=2)
-    return 0, summary.render_text(result, fast=fast)
+        shown = {a: e for a, e in entries.items() if isinstance(e, dict) and "turns" in e}
+        return 0, json.dumps(dict(result, enrichment={scrub(a): e for a, e in shown.items()}, enrichment_note=scrub(notes[0]) if notes else None), sort_keys=True, indent=2)
+    text = summary.render_text(result, fast=fast)
+    extra = enrich.render_lines(entries, scrub) + ([scrub(notes[0])] if notes else [])
+    return 0, text + ("\n" + "\n".join(extra) if extra else "")

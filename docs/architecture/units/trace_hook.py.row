@@ -1,1 +1,1 @@
-| `trace_hook.py` | 2 | ask tracing: spans from what a pass already read, written to local trace files, and the `trace` summary | |
+| `trace_hook.py` | 2 | ask tracing: spans from what a pass already read, written to local trace files, the `trace` summary and, at a worker retire, its cached turn and token counts | |
