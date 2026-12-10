@@ -1,0 +1,1299 @@
+{
+  "module": "ScopedCosThread",
+  "vectors": [
+    {
+      "action": {
+        "entity": 10,
+        "id": 1,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "opened",
+            "entity": 10,
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-001",
+      "initial": {
+        "drafts": []
+      },
+      "name": "open first draft"
+    },
+    {
+      "action": {
+        "entity": 20,
+        "id": 2,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "opened",
+            "entity": 20,
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-002",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "open second draft on other entity multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "entity": 30,
+        "id": 3,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "opened",
+            "entity": 30,
+            "id": 3
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 30,
+              "id": 3,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-003",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "open third draft multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "entity": 11,
+        "id": 1,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "duplicateDraft"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-004",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "open duplicate id refused"
+    },
+    {
+      "action": {
+        "entity": 20,
+        "id": 2,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "duplicateDraft"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-005",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "open duplicate id among many refused"
+    },
+    {
+      "action": {
+        "entity": 10,
+        "id": 2,
+        "kind": "openDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "opened",
+            "entity": 10,
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 10,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-006",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "open second draft same entity"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-007",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit draft steers text"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-008",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit draft_edit_never_launches_without_owner_approve"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-009",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit second draft leaves first untouched multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 1
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-010",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit first draft leaves second untouched multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            },
+            {
+              "entity": 30,
+              "id": 3,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-011",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 30,
+            "id": 3,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit middle draft of three multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "edited",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 3
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-012",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 2
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "edit repeated draft_edit_never_launches_without_owner_approve"
+    },
+    {
+      "action": {
+        "id": 9,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": []
+        }
+      },
+      "id": "ScopedCosThread-013",
+      "initial": {
+        "drafts": []
+      },
+      "name": "edit unknown draft refused"
+    },
+    {
+      "action": {
+        "id": 9,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-014",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "edit unknown draft among many refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "editDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "alreadyLaunched"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 1
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-015",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": true,
+            "rev": 1
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "edit launched draft refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "launched",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-016",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "approve draft launches"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "launched",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-017",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "approve one draft launches only it multiple_drafts_isolated"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "launched",
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 2
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": true,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-018",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 2
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "approve second draft only"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "launched",
+            "id": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 2
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-019",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 2
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "approve edited draft"
+    },
+    {
+      "action": {
+        "id": 5,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": []
+        }
+      },
+      "id": "ScopedCosThread-020",
+      "initial": {
+        "drafts": []
+      },
+      "name": "approve unknown draft refused"
+    },
+    {
+      "action": {
+        "id": 7,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-021",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "approve unknown among many refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "alreadyLaunched"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 1
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-022",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": true,
+            "rev": 1
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "approve already launched refused"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "ownerApprove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "launched",
+            "id": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 1
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": true,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-023",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": true,
+            "rev": 1
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "approve other draft after launch"
+    },
+    {
+      "action": {
+        "entity": 20,
+        "id": 1,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "threadBound"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-024",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "retarget refused thread_bound_to_single_entity"
+    },
+    {
+      "action": {
+        "entity": 10,
+        "id": 1,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "threadBound"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-025",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "retarget same entity still refused thread_bound_to_single_entity"
+    },
+    {
+      "action": {
+        "entity": 10,
+        "id": 2,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "threadBound"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-026",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "retarget among many keeps entity thread_bound_to_single_entity"
+    },
+    {
+      "action": {
+        "entity": 20,
+        "id": 1,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "threadBound"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": true,
+              "rev": 1
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-027",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": true,
+            "rev": 1
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "retarget launched draft refused thread_bound_to_single_entity"
+    },
+    {
+      "action": {
+        "entity": 10,
+        "id": 4,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": []
+        }
+      },
+      "id": "ScopedCosThread-028",
+      "initial": {
+        "drafts": []
+      },
+      "name": "retarget unknown draft refused"
+    },
+    {
+      "action": {
+        "entity": 10,
+        "id": 8,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "unknownDraft"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 0
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 0
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-029",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 0
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 0
+          }
+        ]
+      },
+      "name": "retarget unknown among many refused"
+    },
+    {
+      "action": {
+        "entity": 20,
+        "id": 1,
+        "kind": "retarget"
+      },
+      "expected": {
+        "effects": [
+          {
+            "effect": "refused",
+            "reason": "threadBound"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "entity": 10,
+              "id": 1,
+              "launched": false,
+              "rev": 2
+            },
+            {
+              "entity": 20,
+              "id": 2,
+              "launched": false,
+              "rev": 1
+            }
+          ]
+        }
+      },
+      "id": "ScopedCosThread-030",
+      "initial": {
+        "drafts": [
+          {
+            "entity": 10,
+            "id": 1,
+            "launched": false,
+            "rev": 2
+          },
+          {
+            "entity": 20,
+            "id": 2,
+            "launched": false,
+            "rev": 1
+          }
+        ]
+      },
+      "name": "retarget edited draft keeps entity thread_bound_to_single_entity"
+    }
+  ]
+}

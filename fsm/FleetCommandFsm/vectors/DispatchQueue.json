@@ -1,0 +1,1539 @@
+{
+  "module": "DispatchQueue",
+  "vectors": [
+    {
+      "action": {
+        "cid": 1,
+        "kind": "dispatch",
+        "prio": 5,
+        "target": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-001",
+      "initial": {
+        "queue": [],
+        "seen": []
+      },
+      "name": "dispatch into empty queue"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "dispatch",
+        "prio": 9,
+        "target": "acme/api-core"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 9,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-002",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch higher priority goes first"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "dispatch",
+        "prio": 1,
+        "target": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-003",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch lower priority goes last"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "dispatch",
+        "prio": 5,
+        "target": "acme/api-core"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 5,
+              "target": "acme/api-core"
+            }
+          ],
+          "seen": [
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-004",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch equal priority stays behind (FIFO tie)"
+    },
+    {
+      "action": {
+        "cid": 4,
+        "kind": "dispatch",
+        "prio": 2,
+        "target": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 4,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 4,
+              "prio": 2,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            4,
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-005",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "dispatch middle priority"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "dispatch",
+        "prio": 5,
+        "target": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-006",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch_idempotent_by_client_id duplicate of queued id"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "dispatch",
+        "prio": 9,
+        "target": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-007",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch_idempotent_by_client_id duplicate with other priority"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "dispatch",
+        "prio": 5,
+        "target": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "queue": [],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-008",
+      "initial": {
+        "queue": [],
+        "seen": [
+          1
+        ]
+      },
+      "name": "dispatch_idempotent_by_client_id duplicate of cancelled id"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "dispatch",
+        "prio": 3,
+        "target": "acme/api-core"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-009",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "dispatch_idempotent_by_client_id duplicate on larger queue"
+    },
+    {
+      "action": {
+        "cid": 7,
+        "kind": "dispatch",
+        "prio": 0,
+        "target": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 7,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 7,
+              "prio": 0,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            7
+          ]
+        }
+      },
+      "id": "DispatchQueue-010",
+      "initial": {
+        "queue": [],
+        "seen": []
+      },
+      "name": "no_silent_drop dispatch accepted is reported"
+    },
+    {
+      "action": {
+        "cid": 7,
+        "kind": "dispatch",
+        "prio": 0,
+        "target": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 7,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 7,
+              "prio": 0,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            7
+          ]
+        }
+      },
+      "id": "DispatchQueue-011",
+      "initial": {
+        "queue": [
+          {
+            "cid": 7,
+            "prio": 0,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          7
+        ]
+      },
+      "name": "no_silent_drop duplicate is reported"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "queue": [],
+          "seen": []
+        }
+      },
+      "id": "DispatchQueue-012",
+      "initial": {
+        "queue": [],
+        "seen": []
+      },
+      "name": "no_silent_drop notFound cancel is reported"
+    },
+    {
+      "action": {
+        "cid": 9,
+        "kind": "setPriority",
+        "prio": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 9,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-013",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "no_silent_drop notFound setPriority is reported"
+    },
+    {
+      "action": {
+        "cid": 3,
+        "kind": "setPriority",
+        "prio": 9
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 3,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 3,
+              "prio": 9,
+              "target": "acme/data-pipe"
+            },
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-014",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "setPriority raises last item to front"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "setPriority",
+        "prio": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            },
+            {
+              "cid": 1,
+              "prio": 0,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-015",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "setPriority lowers first item to back"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "setPriority",
+        "prio": 3
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-016",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "setPriority same value keeps order"
+    },
+    {
+      "action": {
+        "cid": 3,
+        "kind": "setPriority",
+        "prio": 3
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 3,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 3,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-017",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "setPriority tie stays behind equal"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "setPriority",
+        "prio": 5
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 5,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-018",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "setPriority tie with first item"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "setPriority",
+        "prio": 8
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 8,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-019",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "setPriority on single item"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "setPriority",
+        "prio": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "queue": [],
+          "seen": []
+        }
+      },
+      "id": "DispatchQueue-020",
+      "initial": {
+        "queue": [],
+        "seen": []
+      },
+      "name": "setPriority on empty queue is notFound"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-021",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "cancel first item"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-022",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "cancel middle item"
+    },
+    {
+      "action": {
+        "cid": 3,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 3,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-023",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "cancel last item"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "queue": [],
+          "seen": [
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-024",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          }
+        ],
+        "seen": [
+          1
+        ]
+      },
+      "name": "cancel only item keeps id seen"
+    },
+    {
+      "action": {
+        "cid": 8,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 8,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-025",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "cancel unknown id"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-026",
+      "initial": {
+        "queue": [
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "cancel twice second is notFound"
+    },
+    {
+      "action": {
+        "cid": 1,
+        "kind": "setPriority",
+        "prio": 5
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 1,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 5,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            }
+          ],
+          "seen": [
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-027",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 5,
+            "target": "acme/api-core"
+          }
+        ],
+        "seen": [
+          2,
+          1
+        ]
+      },
+      "name": "priority_order_total equal priorities both orders valid"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "setPriority",
+        "prio": 5
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 2,
+              "prio": 5,
+              "target": "acme/api-core"
+            }
+          ],
+          "seen": [
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-028",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 5,
+            "target": "acme/api-core"
+          }
+        ],
+        "seen": [
+          2,
+          1
+        ]
+      },
+      "name": "priority_order_total reorder all equal priorities"
+    },
+    {
+      "action": {
+        "cid": 2,
+        "kind": "setPriority",
+        "prio": 7
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 2,
+            "kind": "reprioritized"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 2,
+              "prio": 7,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-029",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "priority_order_total reorder sets preserve members"
+    },
+    {
+      "action": {
+        "cid": 5,
+        "kind": "dispatch",
+        "prio": 4,
+        "target": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cid": 5,
+            "kind": "accepted"
+          }
+        ],
+        "state": {
+          "queue": [
+            {
+              "cid": 1,
+              "prio": 5,
+              "target": "acme/web-app"
+            },
+            {
+              "cid": 5,
+              "prio": 4,
+              "target": "acme/data-pipe"
+            },
+            {
+              "cid": 2,
+              "prio": 3,
+              "target": "acme/api-core"
+            },
+            {
+              "cid": 3,
+              "prio": 1,
+              "target": "acme/data-pipe"
+            }
+          ],
+          "seen": [
+            5,
+            3,
+            2,
+            1
+          ]
+        }
+      },
+      "id": "DispatchQueue-030",
+      "initial": {
+        "queue": [
+          {
+            "cid": 1,
+            "prio": 5,
+            "target": "acme/web-app"
+          },
+          {
+            "cid": 2,
+            "prio": 3,
+            "target": "acme/api-core"
+          },
+          {
+            "cid": 3,
+            "prio": 1,
+            "target": "acme/data-pipe"
+          }
+        ],
+        "seen": [
+          3,
+          2,
+          1
+        ]
+      },
+      "name": "priority_order_total dispatch keeps queue sorted"
+    }
+  ]
+}

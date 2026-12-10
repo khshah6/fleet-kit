@@ -256,3 +256,28 @@ Two recorded cases (numbers are neutral) led to the two rules after the Done-whe
 
 1. **Case 1, the structure gate (G0a).** Work item `#124` belongs to ask `#123` and had no Done-when of its own, because the Done-when lives on the ask. The gate read the Done-when of the issue the plan is on, found none, and failed with `plan check fails: 1 defect` until the ask's Done-when was pasted into the work item. `plan check --ask` already read another issue's Done-when, but the gate did not use it.
 2. **Case 2, the proof gate (G1).** Ask `#123` shipped in two pull requests, `#201` and `#202`, under one plan that had no way to say which scenarios each proves. The first pull request showed the second's scenarios as missing proofs until the ask was split into two work items.
+
+## Lean-first for stateful work (default)
+
+A plan is **stateful** when the work is a lifecycle, a protocol, custody or ownership of a resource, or UI state with
+transitions. A stateful plan MUST contain either a section whose heading is exactly `## Lean FSM` (the states, the events,
+the invariants to prove, and where the golden vectors or the generated table will live) or ONE line starting exactly
+`Lean exemption:` followed by the reason. Exempt by default: pure wiring, infrastructure configuration, one-line bug fixes,
+and stateless UI, docs or refactors. The exemption is one line and a reviewer accepts any honest one; this is not a form to fill.
+
+**Phase 0 exit gate** (a stateful plan): the Lean model compiles with zero `sorry`, zero `admit`, zero custom `axiom` and
+zero warnings, and the golden vectors (the generated table under `fleetkit/fsm/tables/`, or a JSON vector file) are
+exported and checked in. **Phase 1 and later** must pass a vector-parity test: the Python implementation agrees with the
+exported vectors on every row.
+
+Honest limit: today the Lean compile runs only in the repository CI job `fsm-proofs` (installed by the owner from
+`docs/plans/fsm-proofs.workflow.yml.txt`). Floor workers cannot compile Lean, so a worker's Phase 0 is the model and the
+vectors; the compile result comes from that job.
+
+In the plan skeleton, a stub (delete it, or replace it with the exemption line):
+
+```
+<!-- ## Lean FSM
+states: ...   events: ...   invariants to prove: ...   vectors/table: fleetkit/fsm/tables/<name> -->
+Lean exemption: pure wiring, no state of its own
+```

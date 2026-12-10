@@ -13,9 +13,18 @@ def _text(value, limit=200):
     return " ".join(str(value if value is not None else "-").split())[:limit] or "-"
 
 
+FETCH_LIMIT = 200  # the in-cluster proxy's maximum for `limit`
+TRUNCATED_NOTE = "the controller answered its maximum (%d sessions): older sessions may not be listed" % FETCH_LIMIT
+
+
+def sessions_path(limit=FETCH_LIMIT):
+    """`/v1/floor/sessions?limit=<n>`, n clamped to 1..FETCH_LIMIT."""
+    return "/v1/floor/sessions?limit=%d" % max(1, min(FETCH_LIMIT, limit if isinstance(limit, int) else FETCH_LIMIT))
+
+
 def fetch_session_rows(get, repo=None, limit=None):
-    """GET /v1/floor/sessions (with `?limit=N` when given) through `get` and return the session dicts; raises FloorStatusError (404 included)."""
-    return session_rows(_fetch(get, "/v1/floor/sessions" + ("?limit=%d" % limit if isinstance(limit, int) else "")), repo)
+    """GET sessions_path(limit) (FETCH_LIMIT when None) through `get` and return the session dicts; raises FloorStatusError (404 included)."""
+    return session_rows(_fetch(get, sessions_path(FETCH_LIMIT if limit is None else limit)), repo)
 
 
 def live_sessions(get, err_out=None):
@@ -26,6 +35,8 @@ def live_sessions(get, err_out=None):
     except FloorStatusError as err:
         print("floor_watch_sync: the Floor session list was not read (%s)" % _text(err, 160), file=err_out or sys.stderr)
         return {}
+    if len(rows) >= FETCH_LIMIT:
+        print("floor_watch_sync: " + TRUNCATED_NOTE, file=err_out or sys.stderr)
     out = {}
     for row in rows:
         f = _fields(row)
@@ -144,7 +155,9 @@ def _repo_key(value):
 def status(get, repo, out, limit=10, active_only=False, as_json=False):
     """`floor status [--repo R]`: lines go to `out`. The repo filter (case-insensitive; owner/repo or a URL) and `active_only` apply before `limit` (None = all). Returns the exit code."""
     def action():
-        rows = session_rows(_fetch(get, "/v1/floor/sessions"))
+        rows = fetch_session_rows(get)
+        fetched = len(rows)
+        maybe_truncated = fetched >= FETCH_LIMIT
         if repo:
             rows = [r for r in rows if _repo_key(r.get("repo")) == _repo_key(repo)]
         if active_only:
@@ -153,7 +166,8 @@ def status(get, repo, out, limit=10, active_only=False, as_json=False):
         shown = rows if limit is None else rows[:max(0, limit)]
         if as_json:
             import json
-            out(json.dumps({"sessions": shown, "total": total, "shown": len(shown)}))
+            out(json.dumps({"sessions": shown, "total": total, "shown": len(shown),
+                                  "fetched": fetched, "maybe_truncated": maybe_truncated}))
             return
         if not shown:
             out("no floor sessions for %s" % _text(repo) if repo else "no floor sessions")
@@ -163,6 +177,8 @@ def status(get, repo, out, limit=10, active_only=False, as_json=False):
             out(line)
         if len(shown) < total:
             out("showing %d of %d sessions (use --all)" % (len(shown), total))
+        if maybe_truncated:
+            out(TRUNCATED_NOTE)
     return _run(out, action)
 
 

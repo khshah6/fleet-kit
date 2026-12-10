@@ -1,5 +1,5 @@
 name = "fleetkit-fsm"
-defaultTargets = ["FleetKitFsm"]
+defaultTargets = ["FleetKitFsm", "FleetCommandFsm"]
 
 [[lean_lib]]
 name = "FleetKitFsm"
@@ -7,3 +7,6 @@ name = "FleetKitFsm"
 [[lean_exe]]
 name = "fsm-export"
 root = "Main"
+
+[[lean_lib]]
+name = "FleetCommandFsm"

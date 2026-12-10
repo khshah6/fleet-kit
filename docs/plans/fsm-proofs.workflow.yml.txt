@@ -45,8 +45,4 @@ jobs:
         run: git diff --exit-code -- fleetkit/fsm/tables/
 
       - name: Refuse unproven shortcuts
-        run: |
-          if grep -rnwE 'sorry|native_decide|axiom' --include='*.lean' fsm/; then
-            echo "sorry, native_decide and axiom are not allowed in fsm/**/*.lean" >&2
-            exit 1
-          fi
+        run: bash tier1.sh --only forbidden-tokens

@@ -1,0 +1,1443 @@
+{
+  "module": "DecisionCustody",
+  "vectors": [
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "raised",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-001",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "raise cos on empty"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "caretaker",
+        "topic": 2
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "raised",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": false,
+            "topic": 2,
+            "ver": 0
+          },
+          "cos": null,
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-002",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "raise caretaker on empty"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "worker",
+        "topic": 3
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "raised",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [],
+          "worker": {
+            "submitted": false,
+            "topic": 3,
+            "ver": 0
+          }
+        }
+      },
+      "id": "DecisionCustody-003",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "raise worker on empty"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 4
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "occupied",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-004",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "raise on open slot is occupied"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 4
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "occupied",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-005",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "raise on submitted slot is occupied"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "suppressed",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-006",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "raise suppressed by standing order"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "worker",
+        "topic": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "raised",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          }
+        }
+      },
+      "id": "DecisionCustody-007",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "tier_isolation standing order of cos does not suppress worker"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "submitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-008",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "submit cos at current version"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "worker",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "submitted",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [],
+          "worker": {
+            "submitted": true,
+            "topic": 3,
+            "ver": 1
+          }
+        }
+      },
+      "id": "DecisionCustody-009",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": {
+          "submitted": false,
+          "topic": 3,
+          "ver": 0
+        }
+      },
+      "name": "submit worker at current version"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "caretaker",
+        "ver": 2
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "submitted",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": true,
+            "topic": 2,
+            "ver": 3
+          },
+          "cos": null,
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-010",
+      "initial": {
+        "caretaker": {
+          "submitted": false,
+          "topic": 2,
+          "ver": 2
+        },
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "submit caretaker at version two"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notFound",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-011",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "submit on empty slot not found"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stale",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-012",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "stale_version_fences_commit version behind"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 5
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stale",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-013",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "stale_version_fences_commit version ahead"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stale",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": false,
+            "topic": 2,
+            "ver": 0
+          },
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": {
+            "submitted": true,
+            "topic": 3,
+            "ver": 4
+          }
+        }
+      },
+      "id": "DecisionCustody-014",
+      "initial": {
+        "caretaker": {
+          "submitted": false,
+          "topic": 2,
+          "ver": 0
+        },
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": {
+          "submitted": true,
+          "topic": 3,
+          "ver": 4
+        }
+      },
+      "name": "stale_version_fences_commit and tier_isolation other tiers kept"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "alreadySubmitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-015",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "no_double_submit second submit same version"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "alreadySubmitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-016",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "no_double_submit second submit stale version"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "caretaker",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "submitted",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": true,
+            "topic": 2,
+            "ver": 1
+          },
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [],
+          "worker": {
+            "submitted": false,
+            "topic": 3,
+            "ver": 0
+          }
+        }
+      },
+      "id": "DecisionCustody-017",
+      "initial": {
+        "caretaker": {
+          "submitted": false,
+          "topic": 2,
+          "ver": 0
+        },
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": {
+          "submitted": false,
+          "topic": 3,
+          "ver": 0
+        }
+      },
+      "name": "tier_isolation submit caretaker leaves cos and worker"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "worker",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notFound",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": false,
+            "topic": 2,
+            "ver": 0
+          },
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-018",
+      "initial": {
+        "caretaker": {
+          "submitted": false,
+          "topic": 2,
+          "ver": 0
+        },
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "submit worker on empty with other tiers filled"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "worker",
+        "ver": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "alreadySubmitted",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [],
+          "worker": {
+            "submitted": true,
+            "topic": 3,
+            "ver": 1
+          }
+        }
+      },
+      "id": "DecisionCustody-019",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": {
+          "submitted": true,
+          "topic": 3,
+          "ver": 1
+        }
+      },
+      "name": "no_double_submit submitted worker refuses again"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "cos"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-020",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "prevent_repeat_records_standing_order cos"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "worker"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [
+            {
+              "tier": "worker",
+              "topic": 3
+            }
+          ],
+          "worker": {
+            "submitted": true,
+            "topic": 3,
+            "ver": 1
+          }
+        }
+      },
+      "id": "DecisionCustody-021",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": {
+          "submitted": true,
+          "topic": 3,
+          "ver": 1
+        }
+      },
+      "name": "prevent_repeat_records_standing_order worker"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "cos"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notSubmitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-022",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "prevent repeat on open slot not submitted"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "cos"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notFound",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-023",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "prevent repeat on empty slot not found"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "cos"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "alreadyCodified",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-024",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "prevent repeat twice already codified"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "cos"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 5,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 5
+            },
+            {
+              "tier": "worker",
+              "topic": 2
+            },
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-025",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 5,
+          "ver": 1
+        },
+        "orders": [
+          {
+            "tier": "worker",
+            "topic": 2
+          },
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "prevent_repeat_records_standing_order keeps older orders"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "caretaker"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": true,
+            "topic": 2,
+            "ver": 1
+          },
+          "cos": {
+            "submitted": false,
+            "topic": 1,
+            "ver": 0
+          },
+          "orders": [
+            {
+              "tier": "caretaker",
+              "topic": 2
+            }
+          ],
+          "worker": {
+            "submitted": true,
+            "topic": 3,
+            "ver": 1
+          }
+        }
+      },
+      "id": "DecisionCustody-026",
+      "initial": {
+        "caretaker": {
+          "submitted": true,
+          "topic": 2,
+          "ver": 1
+        },
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [],
+        "worker": {
+          "submitted": true,
+          "topic": 3,
+          "ver": 1
+        }
+      },
+      "name": "tier_isolation prevent repeat caretaker leaves others"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "worker"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [
+            {
+              "tier": "worker",
+              "topic": 1
+            },
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          }
+        }
+      },
+      "id": "DecisionCustody-027",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        }
+      },
+      "name": "prevent repeat same topic other tier still codifies"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "caretaker"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": true,
+            "topic": 7,
+            "ver": 3
+          },
+          "cos": null,
+          "orders": [
+            {
+              "tier": "caretaker",
+              "topic": 7
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-028",
+      "initial": {
+        "caretaker": {
+          "submitted": true,
+          "topic": 7,
+          "ver": 3
+        },
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "prevent repeat keeps the slot submitted"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "suppressed",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-029",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "prevent_repeat_records_standing_order then raise is suppressed"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 2
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "occupied",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-030",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "standing order does not suppress another topic"
+    },
+    {
+      "action": {
+        "kind": "raise",
+        "tier": "cos",
+        "topic": 2
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "raised",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": false,
+            "topic": 2,
+            "ver": 0
+          },
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-031",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": null
+      },
+      "name": "raise other topic on empty with standing order"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "submitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [
+            {
+              "tier": "worker",
+              "topic": 9
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-032",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": false,
+          "topic": 1,
+          "ver": 0
+        },
+        "orders": [
+          {
+            "tier": "worker",
+            "topic": 9
+          }
+        ],
+        "worker": null
+      },
+      "name": "submit keeps standing orders"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "worker",
+        "ver": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stale",
+            "tier": "worker"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": null,
+          "orders": [
+            {
+              "tier": "cos",
+              "topic": 1
+            }
+          ],
+          "worker": {
+            "submitted": false,
+            "topic": 3,
+            "ver": 2
+          }
+        }
+      },
+      "id": "DecisionCustody-033",
+      "initial": {
+        "caretaker": null,
+        "cos": null,
+        "orders": [
+          {
+            "tier": "cos",
+            "topic": 1
+          }
+        ],
+        "worker": {
+          "submitted": false,
+          "topic": 3,
+          "ver": 2
+        }
+      },
+      "name": "stale_version_fences_commit worker with orders"
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "tier": "cos",
+        "ver": 1
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "alreadySubmitted",
+            "tier": "cos"
+          }
+        ],
+        "state": {
+          "caretaker": null,
+          "cos": {
+            "submitted": true,
+            "topic": 1,
+            "ver": 1
+          },
+          "orders": [],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-034",
+      "initial": {
+        "caretaker": null,
+        "cos": {
+          "submitted": true,
+          "topic": 1,
+          "ver": 1
+        },
+        "orders": [],
+        "worker": null
+      },
+      "name": "no_double_submit after the first commit the new version is refused"
+    },
+    {
+      "action": {
+        "kind": "preventRepeat",
+        "tier": "caretaker"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "codified",
+            "tier": "caretaker"
+          }
+        ],
+        "state": {
+          "caretaker": {
+            "submitted": true,
+            "topic": 2,
+            "ver": 3
+          },
+          "cos": null,
+          "orders": [
+            {
+              "tier": "caretaker",
+              "topic": 2
+            }
+          ],
+          "worker": null
+        }
+      },
+      "id": "DecisionCustody-035",
+      "initial": {
+        "caretaker": {
+          "submitted": true,
+          "topic": 2,
+          "ver": 3
+        },
+        "cos": null,
+        "orders": [],
+        "worker": null
+      },
+      "name": "prevent repeat after a committed submit"
+    }
+  ]
+}

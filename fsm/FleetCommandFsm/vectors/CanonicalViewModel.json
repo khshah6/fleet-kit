@@ -1,0 +1,3844 @@
+{
+  "module": "CanonicalViewModel",
+  "vectors": [
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": []
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-001",
+      "initial": {
+        "model": {
+          "initiatives": []
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: empty model has no cards"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 1,
+                "workers": 2
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "done",
+                    "wid": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-002",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: calm card for a healthy initiative"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "needsYou",
+                "blocked": 1,
+                "done": 0,
+                "iid": 1,
+                "workers": 1
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-003",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 1
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: blocked worker makes the card needsYou"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-004",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: two cards one calm one needsYou"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 3,
+                "workers": 0
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-005",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: initiative without workers is calm"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 4,
+                "workers": 1
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 104,
+                "iid": 4,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-006",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 104,
+              "iid": 4,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 6
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: all done is calm"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              },
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 3,
+                "workers": 0
+              },
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 4,
+                "workers": 1
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              },
+              {
+                "cid": 104,
+                "iid": 4,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-007",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            },
+            {
+              "cid": 104,
+              "iid": 4,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 6
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "home_card_has_exact_five_fields: four cards"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-008",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 2,
+          "view": "graph"
+        }
+      },
+      "name": "ui_is_pure_projection: showHome leaves the graph view and keeps the model"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 1,
+                "workers": 2
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "done",
+                    "wid": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-009",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 1,
+          "view": "graph"
+        }
+      },
+      "name": "ui_is_pure_projection: showHome from graph focus 1"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-010",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "showHome is idempotent"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "running",
+                "wid": 1
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 1
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 2
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/api-core",
+                "wid": 2
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "done",
+                    "wid": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-011",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: one worker running and one done"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 1
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 1
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-012",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 1
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: single blocked worker"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "running",
+                "wid": 1
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 1
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "queued",
+                "wid": 2
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/api-core",
+                "wid": 2
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-013",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: two workers on two repos"
+    },
+    {
+      "action": {
+        "iid": 2,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 102,
+                "iid": 2,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 3
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 3
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 4
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 4
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 5
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 5
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 2,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-014",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: three workers two share a repo"
+    },
+    {
+      "action": {
+        "iid": 3,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "kind": "initCaretaker"
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              }
+            ]
+          },
+          "ui": {
+            "focus": 3,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-015",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: caretaker hop only when no workers"
+    },
+    {
+      "action": {
+        "iid": 4,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 104,
+                "iid": 4,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 104,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 6
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 6
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 104,
+                "iid": 4,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 4,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-016",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 104,
+              "iid": 4,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 6
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: done worker"
+    },
+    {
+      "action": {
+        "iid": 9,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "iid": 9,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-017",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "showGraph unknown initiative is refused"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "iid": 1,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": []
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-018",
+      "initial": {
+        "model": {
+          "initiatives": []
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "showGraph on empty model is refused"
+    },
+    {
+      "action": {
+        "iid": 9,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "iid": 9,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-019",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 1,
+          "view": "graph"
+        }
+      },
+      "name": "ui_is_pure_projection: refused showGraph keeps the graph view"
+    },
+    {
+      "action": {
+        "iid": 2,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 102,
+                "iid": 2,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 3
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 3
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 4
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 4
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 5
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 5
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 2,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-020",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 1,
+          "view": "graph"
+        }
+      },
+      "name": "showGraph switches focus"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "running",
+                "wid": 1
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 1
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 2
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/api-core",
+                "wid": 2
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "done",
+                    "wid": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-021",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 1,
+          "view": "graph"
+        }
+      },
+      "name": "showGraph twice is idempotent"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 1,
+                "workers": 2
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "done",
+                    "wid": 2
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-022",
+      "initial": {
+        "model": {
+          "initiatives": []
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "load into the empty model"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-023",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 1,
+          "view": "graph"
+        }
+      },
+      "name": "ui_is_pure_projection: load replaces the model and returns home"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": []
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": []
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-024",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "load an empty model"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "needsYou",
+                "blocked": 1,
+                "done": 0,
+                "iid": 1,
+                "workers": 1
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 1
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-025",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 2,
+          "view": "graph"
+        }
+      },
+      "name": "load a blocked model from graph"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 105,
+              "iid": 5,
+              "workers": [
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 7
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "running",
+                  "wid": 8
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 9
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              },
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 5,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 105,
+                "iid": 5,
+                "workers": [
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 7
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "running",
+                    "wid": 8
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-026",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "done",
+                  "wid": 2
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "load a three initiative model"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-027",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "load the same model again"
+    },
+    {
+      "action": {
+        "iid": 5,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 105,
+                "iid": 5,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 105,
+                "kind": "caretakerWorker",
+                "stage": "queued",
+                "wid": 7
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/api-core",
+                "wid": 7
+              },
+              {
+                "cid": 105,
+                "kind": "caretakerWorker",
+                "stage": "running",
+                "wid": 8
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 8
+              },
+              {
+                "cid": 105,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 9
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 9
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 105,
+                "iid": 5,
+                "workers": [
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 7
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "running",
+                    "wid": 8
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 5,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-028",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 105,
+              "iid": 5,
+              "workers": [
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 7
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "running",
+                  "wid": 8
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 9
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: three workers on three repos"
+    },
+    {
+      "action": {
+        "iid": 1,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "running",
+                "wid": 1
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 1
+              },
+              {
+                "cid": 101,
+                "kind": "caretakerWorker",
+                "stage": "queued",
+                "wid": 2
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/api-core",
+                "wid": 2
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 105,
+                "iid": 5,
+                "workers": [
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 7
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "running",
+                    "wid": 8
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 1,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-029",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 105,
+              "iid": 5,
+              "workers": [
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 7
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "running",
+                  "wid": 8
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 9
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: first initiative of a larger model"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 1,
+                "workers": 2
+              },
+              {
+                "attention": "needsYou",
+                "blocked": 2,
+                "done": 1,
+                "iid": 2,
+                "workers": 3
+              },
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 1,
+                "iid": 5,
+                "workers": 3
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 105,
+                "iid": 5,
+                "workers": [
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 7
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "running",
+                    "wid": 8
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-030",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 105,
+              "iid": 5,
+              "workers": [
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 7
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "running",
+                  "wid": 8
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 9
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": 5,
+          "view": "graph"
+        }
+      },
+      "name": "ui_is_pure_projection: showHome after a load keeps all cards"
+    },
+    {
+      "action": {
+        "iid": 2,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 102,
+                "iid": 2,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 3
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 3
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 4
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/data-pipe",
+                "wid": 4
+              },
+              {
+                "cid": 102,
+                "kind": "caretakerWorker",
+                "stage": "blocked",
+                "wid": 5
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 5
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 105,
+                "iid": 5,
+                "workers": [
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 7
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "running",
+                    "wid": 8
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 9
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 2,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-031",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 105,
+              "iid": 5,
+              "workers": [
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 7
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "running",
+                  "wid": 8
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 9
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "graph_three_hop_topology_complete: graph after a load"
+    },
+    {
+      "action": {
+        "kind": "load",
+        "model": {
+          "initiatives": [
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            }
+          ]
+        }
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 3,
+                "workers": 0
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-032",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "load a model with an initiative without workers"
+    },
+    {
+      "action": {
+        "kind": "showHome"
+      },
+      "expected": {
+        "effects": [
+          {
+            "cards": [
+              {
+                "attention": "calm",
+                "blocked": 0,
+                "done": 0,
+                "iid": 3,
+                "workers": 0
+              }
+            ],
+            "kind": "homeView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-033",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            }
+          ]
+        },
+        "ui": {
+          "focus": 3,
+          "view": "graph"
+        }
+      },
+      "name": "showHome on an initiative without workers from graph"
+    },
+    {
+      "action": {
+        "iid": 4,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "iid": 4,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              }
+            ]
+          },
+          "ui": {
+            "focus": null,
+            "view": "home"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-034",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "showGraph unknown initiative in a model without it"
+    },
+    {
+      "action": {
+        "iid": 4,
+        "kind": "showGraph"
+      },
+      "expected": {
+        "effects": [
+          {
+            "edges": [
+              {
+                "cid": 104,
+                "iid": 4,
+                "kind": "initCaretaker"
+              },
+              {
+                "cid": 104,
+                "kind": "caretakerWorker",
+                "stage": "done",
+                "wid": 6
+              },
+              {
+                "kind": "workerRepo",
+                "repo": "acme/web-app",
+                "wid": 6
+              }
+            ],
+            "kind": "graphView"
+          }
+        ],
+        "state": {
+          "model": {
+            "initiatives": [
+              {
+                "cid": 101,
+                "iid": 1,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "running",
+                    "wid": 1
+                  },
+                  {
+                    "repo": "acme/api-core",
+                    "stage": "queued",
+                    "wid": 2
+                  }
+                ]
+              },
+              {
+                "cid": 102,
+                "iid": 2,
+                "workers": [
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "blocked",
+                    "wid": 3
+                  },
+                  {
+                    "repo": "acme/data-pipe",
+                    "stage": "done",
+                    "wid": 4
+                  },
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "blocked",
+                    "wid": 5
+                  }
+                ]
+              },
+              {
+                "cid": 103,
+                "iid": 3,
+                "workers": []
+              },
+              {
+                "cid": 104,
+                "iid": 4,
+                "workers": [
+                  {
+                    "repo": "acme/web-app",
+                    "stage": "done",
+                    "wid": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "ui": {
+            "focus": 4,
+            "view": "graph"
+          }
+        }
+      },
+      "id": "CanonicalViewModel-035",
+      "initial": {
+        "model": {
+          "initiatives": [
+            {
+              "cid": 101,
+              "iid": 1,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "running",
+                  "wid": 1
+                },
+                {
+                  "repo": "acme/api-core",
+                  "stage": "queued",
+                  "wid": 2
+                }
+              ]
+            },
+            {
+              "cid": 102,
+              "iid": 2,
+              "workers": [
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "blocked",
+                  "wid": 3
+                },
+                {
+                  "repo": "acme/data-pipe",
+                  "stage": "done",
+                  "wid": 4
+                },
+                {
+                  "repo": "acme/web-app",
+                  "stage": "blocked",
+                  "wid": 5
+                }
+              ]
+            },
+            {
+              "cid": 103,
+              "iid": 3,
+              "workers": []
+            },
+            {
+              "cid": 104,
+              "iid": 4,
+              "workers": [
+                {
+                  "repo": "acme/web-app",
+                  "stage": "done",
+                  "wid": 6
+                }
+              ]
+            }
+          ]
+        },
+        "ui": {
+          "focus": null,
+          "view": "home"
+        }
+      },
+      "name": "ui_is_pure_projection: showGraph on a four initiative model leaves it unchanged"
+    }
+  ]
+}

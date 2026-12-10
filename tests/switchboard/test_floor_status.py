@@ -43,7 +43,7 @@ class TestFloorStatus(unittest.TestCase):
     def test_rows(self):
         get = fake(SESSIONS)
         code, lines, _ = run(["status"], get)
-        self.assertEqual((code, get.calls), (0, ["/v1/floor/sessions"]))
+        self.assertEqual((code, get.calls), (0, ["/v1/floor/sessions?limit=200"]))
         self.assertEqual(len(lines), 2)
         for word in ("widget-1", "running", "round=2", "waiting for checks"):
             self.assertIn(word, lines[0])
@@ -85,6 +85,45 @@ class TestFloorStatus(unittest.TestCase):
         _, lines, _ = run(["status"], fake(self.many()))
         self.assertEqual(len(lines), 11)
         self.assertEqual(lines[-1], "showing 10 of 25 sessions (use --all)")
+
+    def test_asks_for_the_fetch_limit_and_shows_all_active(self):
+        rows = [{"name": "w%d" % i, "repo": "acme-org/widget-service", "state": "running" if i < 37 else "done"} for i in range(60)]
+        get, lines = fake({"sessions": rows}), []
+        self.assertEqual(fs.status(get, None, lambda t, e=False: lines.append(t), limit=None, active_only=True), 0)
+        self.assertEqual(get.calls, ["/v1/floor/sessions?limit=200"])
+        self.assertEqual(len(lines), 37)
+        lines = []
+        fs.status(fake({"sessions": rows}), None, lambda t, e=False: lines.append(t), limit=5, active_only=True)
+        self.assertEqual((len(lines), lines[-1]), (6, "showing 5 of 37 sessions (use --all)"))
+
+    def test_sessions_path_clamps(self):
+        self.assertEqual(fs.sessions_path(), "/v1/floor/sessions?limit=%d" % fs.FETCH_LIMIT)
+        self.assertEqual(fs.sessions_path(0), "/v1/floor/sessions?limit=1")
+        self.assertEqual(fs.sessions_path(10 ** 6), "/v1/floor/sessions?limit=%d" % fs.FETCH_LIMIT)
+
+    def test_exactly_the_maximum_is_flagged_truncated(self):
+        rows = [{"name": "w%d" % i, "state": "running"} for i in range(fs.FETCH_LIMIT)]
+        lines = []
+        fs.status(fake({"sessions": rows}), None, lambda t, e=False: lines.append(t), limit=None)
+        self.assertEqual(lines[-1], fs.TRUNCATED_NOTE)
+        lines = []
+        fs.status(fake({"sessions": rows}), None, lambda t, e=False: lines.append(t), limit=3, as_json=True)
+        import json
+        doc = json.loads(lines[0])
+        self.assertEqual((doc["fetched"], doc["maybe_truncated"]), (fs.FETCH_LIMIT, True))
+        lines = []
+        fs.status(fake(SESSIONS), None, lambda t, e=False: lines.append(t), as_json=True)
+        self.assertFalse(json.loads(lines[0])["maybe_truncated"])
+
+    def test_live_sessions_asks_the_limit_and_keys_all(self):
+        rows = [{"session_id": "ses_example%d" % i, "state": "running"} for i in range(fs.FETCH_LIMIT)]
+        get, errs = fake({"sessions": rows}), []
+        import io
+        buf = io.StringIO()
+        live = fs.live_sessions(get, buf)
+        self.assertEqual(get.calls, ["/v1/floor/sessions?limit=200"])
+        self.assertEqual(len(live), fs.FETCH_LIMIT)
+        self.assertIn("older sessions may not be listed", buf.getvalue())
 
     def test_limit_none_shows_all(self):
         lines = []
@@ -184,7 +223,7 @@ class TestFloorCommand(unittest.TestCase):
     def test_status_with_repo(self):
         get = fake(SESSIONS)
         self.assertEqual(self.call(["floor", "status", "--repo", "acme-org/other"], get), 0)
-        self.assertEqual(get.calls, ["/v1/floor/sessions"])
+        self.assertEqual(get.calls, ["/v1/floor/sessions?limit=200"])
 
     def test_findings_path_and_bad_id(self):
         get = fake({"findings": "x"})

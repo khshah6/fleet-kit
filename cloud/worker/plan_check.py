@@ -30,6 +30,29 @@ KNOWN = REQUIRED + OPTIONAL
 # proof -> the evaluators that can record it
 PROOF_EVALUATORS = {"test": ("ci",), "screenshot": ("reviewer", "owner"), "live": ("tester", "owner"),
                     "measure": ("tester", "owner"), "review": ("reviewer",)}
+# The lean-first hint (docs/plan-template.md, "Lean-first for stateful work"): the ONE definition of its tokens and words.
+LEAN_FSM_HEADING = "## Lean FSM"
+LEAN_EXEMPTION_PREFIX = "Lean exemption:"
+STATEFUL_STRONG = ("state machine", "lifecycle", "protocol", "custody")
+STATEFUL_WEAK = ("handshake", "lease", "ownership", "transition", "backoff", "session state", "ui state", "status field")
+
+
+def lean_fsm_hint(plan_text):
+    """A hint sentence when a plan looks stateful (one strong word or two weak words) and carries neither the Lean FSM
+    heading nor a `Lean exemption:` line with a reason; otherwise None. Pure; never a defect."""
+    text = plan_text or ""
+    low = text.lower()
+    def has(word):
+        return re.search(r"\b%s(?:s|es)?\b" % re.escape(word), low) is not None
+    if not (any(has(w) for w in STATEFUL_STRONG) or sum(has(w) for w in STATEFUL_WEAK) >= 2):
+        return None
+    for line in text.splitlines():
+        line = line.strip()
+        if line == LEAN_FSM_HEADING or (line.startswith(LEAN_EXEMPTION_PREFIX) and line[len(LEAN_EXEMPTION_PREFIX):].strip()):
+            return None
+    return ("this plan looks stateful: add a section headed `%s` (states, events, transitions, invariants), or one line "
+            "`%s` followed by the reason" % (LEAN_FSM_HEADING, LEAN_EXEMPTION_PREFIX))
+
 # A `review` proof is a reviewer's read of text. A scenario whose subject is code behaviour a test can show is refused: use `test`.
 REVIEW_CODE_RE = re.compile(r"\b(?:exit status|exit code|stdout|stderr|returns?|raises?|throws?|function|endpoint|api call|code behaviou?r|runs? the (?:command|code|tests?)|refus(?:es|ed|e)|rejects?|rejected|prints?|printed|logs?|logged|exits?|exited|blocks?|blocked|allows?|allowed|writes?|written|contains?|non-zero|nonzero|mode 0[0-7]+|accepts?|accepted|sends?|sent|queued|names|removed|denies|denied|deletes?|deleted|emits?|creates?|created|posts?|fails|failed|stops?|aborts?|aborted|never|echoed)\b", re.IGNORECASE)
 
@@ -984,6 +1007,9 @@ def check(text, done_when, plan_done_when=None):
     warning = failure_mode_warning(scenarios, text)
     if warning:
         warnings.append(warning)
+    hint = lean_fsm_hint(text)
+    if hint:
+        warnings.append({"id": "-", "code": "lean-fsm-hint", "message": hint})
     defects = [d for d in defects if not (extra and d["code"] == "no-done-when")] + extra
     if declared is None and len(clauses) == 1 and len(re.findall(r"[;,]", clauses[0])) >= 3 and not re.search(r"\([0-9]+\)", done_when or ""):
         warnings.append({"id": "-", "code": "one-clause-many-parts", "message": "the Done-when counts as 1 clause but has %d "

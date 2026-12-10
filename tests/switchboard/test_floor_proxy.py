@@ -58,6 +58,20 @@ class TestFloorProxy(unittest.TestCase):
         self.assertEqual(self.seen[0][0], "/v1/floor/sessions?repo=acme%2Fapi")
         self.assertEqual(self.seen[0][1:], ("good", None))
 
+    def test_limit_forwarding_rules(self):
+        for q, want in [("limit=200", "?limit=200"), ("limit=1", "?limit=1"), ("repo=a/b&limit=50", "?repo=a%2Fb&limit=50"),
+                        ("limit=0", ""), ("limit=201", ""), ("limit=abc", ""), ("limit=", ""),
+                        ("limit=10&limit=20", ""), ("limit=-5", ""), ("x=1", "")]:
+            self.seen.clear()
+            self.call("GET", "/v1/floor/sessions?" + q)
+            self.assertEqual(self.seen[0][0], "/v1/floor/sessions" + want, q)
+
+    def test_limit_not_forwarded_on_findings_or_console(self):
+        for route in ("findings", "console"):
+            self.seen.clear()
+            self.call("GET", "/v1/floor/sessions/ses_a/%s?limit=50" % route)
+            self.assertEqual(self.seen[0][0], "/v1/floor/sessions/ses_a/" + route)
+
     def test_incoming_auth_forwarded_verbatim(self):
         self.mod.floor_proxy("GET", "/v1/floor/sessions", "agent=a;session=s;secret=x", "svc-secret", lambda h, s: None)
         self.assertEqual(self.seen[0][1], "agent=a;session=s;secret=x")

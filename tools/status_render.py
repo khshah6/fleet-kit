@@ -6,6 +6,7 @@ import importlib.util
 import os
 
 RECENT_CAP = 5
+SYNC_MAX = 200
 ACTIVE_STATES = ("running", "queued", "pending", "starting")
 DONE_STATES = ("completed", "failed", "done", "error")
 
@@ -67,6 +68,7 @@ def _order(row):
 
 def workers_section(rows, cap=RECENT_CAP):
     """`rows`: the floor-live.json session rows. Running/queued first, then the last `cap` completed or failed ones."""
+    total = len(rows)
     rows = [r for r in rows if isinstance(r, dict) and not is_caretaker(r)]
     active = [r for r in rows if _state(r) in ACTIVE_STATES]
     done = sorted((r for r in rows if _state(r) in DONE_STATES), key=_order)[-cap:] if cap else []
@@ -75,7 +77,14 @@ def workers_section(rows, cap=RECENT_CAP):
     body = [[r.get("name"), r.get("repo"), _state(r), r.get("rounds", r.get("round")), "", ""] for r in active]
     body += [[r.get("name"), r.get("repo"), _state(r), r.get("rounds", r.get("round")), "rc=" + _cell(r.get("rc"), 10), "sha=" + _cell(r.get("landed_sha"), 12)]
              for r in done]
-    return _section("Active Cloud Workers", table([["NAME", "REPO", "STATE", "ROUNDS", "RC", "LANDED"]] + body))
+    running = sum(1 for r in active if _state(r) == "running")
+    queued = sum(1 for r in active if _state(r) == "queued")
+    other = len(active) - running - queued
+    title = "Active Cloud Workers (%d running, %d queued%s)" % (running, queued, ", %d starting" % other if other else "")
+    lines = _section(title, table([["NAME", "REPO", "STATE", "ROUNDS", "RC", "LANDED"]] + body))
+    if total >= SYNC_MAX:
+        lines.insert(1, "  (the Floor sync holds its maximum of %d sessions: older ones may be missing)" % SYNC_MAX)
+    return lines
 
 
 def _age(seconds):

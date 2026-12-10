@@ -13,3 +13,6 @@ infra/*.bicepparam
 
 # build-time staging of fleetkit/ into the worker image context (cloud/worker/stage-fleetkit.sh)
 cloud/.stage/
+
+# Rust build output
+/target

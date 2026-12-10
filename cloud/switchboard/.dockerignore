@@ -1,0 +1,6 @@
+.git
+tests
+docs
+cloud/tests
+bin/test-switchboard
+**/__pycache__
