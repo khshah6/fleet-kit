@@ -27,7 +27,7 @@ def message(inp=0, out=0, reasoning=0, cache_read=0, cache_write=0, kind="assist
     return {"type": kind, "tokens": {"input": inp, "output": out, "reasoning": reasoning, "cache": {"read": cache_read, "write": cache_write}}}
 
 
-class FakeV2:
+class _StubTraceV2:
     """Counts its calls; answers `message_list` from a table of session -> messages, or raises."""
 
     def __init__(self, table=None, error=None):
@@ -70,12 +70,12 @@ class TestEnrichPure(unittest.TestCase):
 class TestEnrichRetire(TraceCase):
     def test_s6_retire_caches_the_counts_and_a_later_trace_makes_no_v2_call(self):
         self.make_trace()
-        v2 = FakeV2({"ses_example1": [message(10, 5), message(20, 6)]})
+        v2 = _StubTraceV2({"ses_example1": [message(10, 5), message(20, 6)]})
         self.assertIsNone(hook.snapshot_retire(self.state, v2, REPO_NAME, ASK, "acme-w1", "ses_example1", 200.0))
         self.assertEqual(len(v2.calls), 1)
         cached = enrich.read_cache(self.state, REPO_NAME, ASK)["acme-w1"]
         self.assertEqual((cached["turns"], cached["usage"]["total"]), (2, 41))
-        again = FakeV2({"ses_example1": [message(1)]})
+        again = _StubTraceV2({"ses_example1": [message(1)]})
         code, text = hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, v2_factory=lambda: again, session_of=lambda n: "ses_example1", retired={"acme-w1"})
         self.assertEqual(code, 0, text)
         self.assertEqual(again.calls, [])
@@ -84,10 +84,10 @@ class TestEnrichRetire(TraceCase):
 
     def test_s6_a_retired_worker_is_never_asked_twice_even_when_v2_failed_the_first_time(self):
         self.make_trace()
-        down = FakeV2(error=OSError("down"))
+        down = _StubTraceV2(error=OSError("down"))
         note = hook.snapshot_retire(self.state, down, REPO_NAME, ASK, "acme-w1", "ses_example1", 200.0)
         self.assertIn("not reachable", note)
-        up = FakeV2({"ses_example1": [message(1)]})
+        up = _StubTraceV2({"ses_example1": [message(1)]})
         self.assertIsNone(hook.snapshot_retire(self.state, up, REPO_NAME, ASK, "acme-w1", "ses_example1", 210.0))
         hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, v2_factory=lambda: up, session_of=lambda n: "ses_example1", retired={"acme-w1"})
         self.assertEqual(up.calls, [])
@@ -115,7 +115,7 @@ class TestEnrichRetire(TraceCase):
 class TestEnrichCold(TraceCase):
     def test_a_live_worker_is_asked_once_on_the_cold_path_and_not_cached(self):
         self.make_trace()
-        v2 = FakeV2({"ses_example1": [message(3, 4)]})
+        v2 = _StubTraceV2({"ses_example1": [message(3, 4)]})
         made = []
         code, text = hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, v2_factory=lambda: made.append(1) or v2, session_of=lambda n: "ses_example1")
         self.assertEqual(code, 0, text)
@@ -125,13 +125,13 @@ class TestEnrichCold(TraceCase):
 
     def test_the_fast_summary_and_a_trace_with_no_worker_make_no_v2_call(self):
         self.make_trace()
-        v2 = FakeV2({"ses_example1": [message(3, 4)]})
+        v2 = _StubTraceV2({"ses_example1": [message(3, 4)]})
         hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, fast=True, v2_factory=lambda: v2, session_of=lambda n: "ses_example1")
         self.assertEqual(v2.calls, [])
 
     def test_the_json_summary_carries_the_figures_and_the_spans_gain_attributes(self):
         self.make_trace()
-        v2 = FakeV2({"ses_example1": [message(3, 4)]})
+        v2 = _StubTraceV2({"ses_example1": [message(3, 4)]})
         code, text = hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, as_json=True, v2_factory=lambda: v2, session_of=lambda n: "ses_example1")
         self.assertEqual(json.loads(text)["enrichment"]["acme-w1"]["usage"]["total"], 7)
         trace = enrich.apply(self.stitched(), {"acme-w1": enrich.summarise_messages([message(3, 4)])})
@@ -143,8 +143,8 @@ class TestEnrichCold(TraceCase):
 class TestEnrichDegrades(TraceCase):
     def test_no_client_an_unreachable_client_and_no_session_give_one_note_and_the_normal_summary(self):
         self.make_trace()
-        cases = {"no client": dict(v2_factory=None), "unreachable": dict(v2_factory=lambda: FakeV2(error=OSError("x")), session_of=lambda n: "ses_example1"),
-                 "factory fails": dict(v2_factory=lambda: 1 / 0, session_of=lambda n: "ses_example1"), "no session": dict(v2_factory=lambda: FakeV2(), session_of=lambda n: None)}
+        cases = {"no client": dict(v2_factory=None), "unreachable": dict(v2_factory=lambda: _StubTraceV2(error=OSError("x")), session_of=lambda n: "ses_example1"),
+                 "factory fails": dict(v2_factory=lambda: 1 / 0, session_of=lambda n: "ses_example1"), "no session": dict(v2_factory=lambda: _StubTraceV2(), session_of=lambda n: None)}
         for label, kwargs in cases.items():
             code, text = hook.run_cli(self.state, "acme/api#42", 300.0, sb.trace_scrub, **kwargs)
             self.assertEqual(code, 0, label)

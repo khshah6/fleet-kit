@@ -79,7 +79,7 @@ def cmd_trace(args, runner, now):
         return known_agent(state, name).get("session")
 
     try:
-        retired = set(registry_retired(state))
+        retired = set(load_module("registry").read(state)["retired"])   # the registry's own reader (not a view of the old file)
     except Exception:
         retired = set()
     code, text = load_module("trace_hook").run_cli(state, args.ask, now, trace_scrub, fast=args.fast, as_json=args.json, html=wants_html,
