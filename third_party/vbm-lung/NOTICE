@@ -1,0 +1,14 @@
+Third-party material in this directory tree: the lung project
+(https://github.com/witt3rd/lung), Apache License 2.0
+(third_party/vbm-lung/LICENSE), Copyright 2026 the lung authors.
+
+Files taken verbatim at commit 44ad9ffc0a1b26035d8309656dec3ba08121134c:
+  fsm/FleetKernel/Plan/ScheduleScore.lean
+  fsm/FleetKernel/Plan/WaveProgressGate.lean
+  fsm/FleetKernel/Plan/FeatureDagPlan.lean
+(each from spec/LungSpec/<Name>.lean).
+
+Changes made to the original bytes: none.
+
+The lung project in turn vendors the vbm family, Apache License 2.0
+(https://github.com/witt3rd).

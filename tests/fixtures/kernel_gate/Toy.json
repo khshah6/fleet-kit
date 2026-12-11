@@ -1,0 +1,53 @@
+{
+ "module": "Toy",
+ "vectors": [
+  {
+   "id": 1,
+   "name": "add1",
+   "initial": {
+    "n": 1
+   },
+   "action": {
+    "add": 2
+   },
+   "expected": {
+    "state": {
+     "n": 3
+    },
+    "effects": []
+   }
+  },
+  {
+   "id": 2,
+   "name": "add2",
+   "initial": {
+    "n": 2
+   },
+   "action": {
+    "add": 2
+   },
+   "expected": {
+    "state": {
+     "n": 4
+    },
+    "effects": []
+   }
+  },
+  {
+   "id": 3,
+   "name": "add3",
+   "initial": {
+    "n": 3
+   },
+   "action": {
+    "add": 2
+   },
+   "expected": {
+    "state": {
+     "n": 5
+    },
+    "effects": []
+   }
+  }
+ ]
+}

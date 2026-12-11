@@ -259,9 +259,11 @@ Two recorded cases (numbers are neutral) led to the two rules after the Done-whe
 
 ## Lean-first for stateful work (default)
 
+The Lean-first rule (Lean decides through the `fleet-kernel`; the shell only calls it) is stated once, in AGENTS.md.
+
 A plan is **stateful** when the work is a lifecycle, a protocol, custody or ownership of a resource, or UI state with
 transitions. A stateful plan MUST contain either a section whose heading is exactly `## Lean FSM` (the states, the events,
-the invariants to prove, and where the golden vectors or the generated table will live) or ONE line starting exactly
+the invariants to prove, which Lean machine decides, and where the golden vectors or the generated table will live) or ONE line starting exactly
 `Lean exemption:` followed by the reason. Exempt by default: pure wiring, infrastructure configuration, one-line bug fixes,
 and stateless UI, docs or refactors. The exemption is one line and a reviewer accepts any honest one; this is not a form to fill.
 

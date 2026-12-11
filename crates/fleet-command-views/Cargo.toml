@@ -1,0 +1,8 @@
+[package]
+name = "fleet-command-views"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+fleet-command-core = { path = "../fleet-command-core" }

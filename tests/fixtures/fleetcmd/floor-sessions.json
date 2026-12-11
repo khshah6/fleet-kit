@@ -1,0 +1,8 @@
+{"sessions": {
+ "w-001": {"worker": "widget-a", "repo": "acme/web-app", "state": "running", "busy": true, "started_at": 1000, "last_output_at": 1990},
+ "w-002": {"worker": "widget-b", "repo": "acme/api-core", "state": "running", "busy": true, "started_at": 1000, "last_output_at": 1500},
+ "w-003": {"worker": "widget-c", "repo": "acme/data-pipe", "state": "queued", "started_at": null},
+ "w-004": {"worker": "widget-d", "repo": "acme/web-app", "state": "done", "landed_sha": "abc1234", "started_at": 900, "last_output_at": 950},
+ "w-005": {"worker": "widget-e", "repo": "acme/web-app", "state": "failed", "error": "boom"},
+ "w-006": {"worker": "widget-f", "repo": "acme/web-app", "state": "running", "busy": false, "started_at": 1000, "last_output_at": 1995}
+}}

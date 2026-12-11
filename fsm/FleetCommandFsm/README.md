@@ -15,3 +15,5 @@ are in `tier1.sh` at the repository root.
 Phase 0 status of the eight modules: `docs/plans/fleet-command-phase0-status.md`.
 
 Rust port status: see [docs/plans/fleet-command-phase1-status.md](../../docs/plans/fleet-command-phase1-status.md).
+
+Phase 2 plan (view-models): see [docs/plans/fleet-command-phase2-plan.md](../../docs/plans/fleet-command-phase2-plan.md).

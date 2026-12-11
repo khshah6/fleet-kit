@@ -10,3 +10,24 @@ root = "Main"
 
 [[lean_lib]]
 name = "FleetCommandFsm"
+
+[[lean_lib]]
+name = "FleetKernel"
+
+[[lean_exe]]
+name = "fleet-kernel"
+root = "FleetKernelMain"
+
+# Third-party Apache-2.0 libraries pinned to one revision; why only these two and how to move the
+# pin: docs/plans/fleet-kernel-toolchain.md. UNVERIFIED: Lake resolution was never run.
+[[require]]
+name = "vbm-jsonrpc"
+git = "https://github.com/witt3rd/vbm"
+rev = "cb48de4475445ad1e37b4fcc19839614cb9ba78f"
+subDir = "lib/vbm-jsonrpc"
+
+[[require]]
+name = "vbm-dispatcher"
+git = "https://github.com/witt3rd/vbm"
+rev = "cb48de4475445ad1e37b4fcc19839614cb9ba78f"
+subDir = "lib/vbm-dispatcher"
