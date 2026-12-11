@@ -20,6 +20,8 @@ ANSWER_VALUES = ("allow", "deny")   # the only two values of the write route: ex
 ANSWER_KEYS = ("id", "value")
 ID_MAX = 128
 TEXT_MAX = 200
+COMMAND_MAX = 2000               # characters of a prompt's command the page shows; a longer one is cut and flagged `truncated`, never silently
+COMMAND_LINES_MAX = 200
 ITEMS_MAX = 50
 ASK_RE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}#[0-9]{1,9}$")   # `owner/repo#N`: the only spelling a trace route takes
 SPANS_MAX = 1000
@@ -99,6 +101,32 @@ def _text(value, scrub, limit=TEXT_MAX):
     return scrub(value, limit) if isinstance(value, str) else ""
 
 
+def shape_command(value, scrub):
+    """(text, truncated) of a prompt's command: scrubbed line by line (so the newlines stay), at most COMMAND_MAX characters. `truncated` is True when
+    anything was cut, because of the bound, the line count or a line the scrub itself cut."""
+    if not isinstance(value, str):
+        return "", False
+    lines, used, truncated = [], 0, False
+    raw_lines = value.split("\n")
+    for number, line in enumerate(raw_lines):
+        if number >= COMMAND_LINES_MAX:
+            truncated = True
+            break
+        room = COMMAND_MAX - used - (1 if lines else 0)
+        if room <= 0 and (line or number < len(raw_lines) - 1):
+            truncated = True
+            break
+        text = scrub(line.rstrip("\r"), COMMAND_MAX) if line.strip() else ""
+        truncated = truncated or len(line) > COMMAND_MAX
+        if len(text) > room:
+            text, truncated = text[:max(room, 0)], True
+        lines.append(text)
+        used += len(text) + (1 if len(lines) > 1 else 0)
+        if truncated:
+            break
+    return "\n".join(lines), truncated
+
+
 def _items(card, scrub):
     out = []
     for item in (card if isinstance(card, list) else [])[:ITEMS_MAX]:
@@ -116,8 +144,9 @@ def shape_snapshot(decisions_doc, decisions_status, cockpit_doc, cockpit_status,
     for d in decisions if isinstance(decisions, list) else []:
         if isinstance(d, dict) and d.get("kind") == "permission" and d.get("tier", "human") == "human" and d.get("id") not in settled \
                 and isinstance(d.get("id"), str) and len(d["id"]) <= ID_MAX:
+            command, truncated = shape_command(next((v for v in (d.get("command"), d.get("detail"), d.get("title"), d.get("headline")) if isinstance(v, str) and v), ""), scrub)
             prompts.append({"id": d["id"], "title": _text(d.get("title") or d.get("headline"), scrub), "agent": _text(d.get("agent"), scrub, 80),
-                            "since": _text(d.get("since"), scrub, 40)})
+                            "since": _text(d.get("since"), scrub, 40), "command": command, "truncated": truncated})
     cards = (cockpit_doc or {}).get("cards") if isinstance(cockpit_doc, dict) else None
     cards = cards if isinstance(cards, dict) else {}
     return {"now": now, "sources": {"decisions": decisions_status, "cockpit": cockpit_status},

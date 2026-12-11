@@ -1,8 +1,11 @@
 """`fleet-switchboard ui` phase 2 (ask #4): the Traces data routes and the safe local docs viewer. Scenarios S8 to S10 of the plan.
 The real server on a throwaway state directory; the traces are written in the shape fleetkit/trace writes, through its own model."""
+import json
 import os
+import shutil
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -137,6 +140,106 @@ class TestUiDocs(DocsWorld):
         self.assertEqual(self.request("GET", "/docs/link.html")[0], 200)
         os.unlink(self.docs / "link.html")
         self.assertEqual(self.request("GET", "/docs/link.html")[0], 403)
+
+
+class TestUiDocsList(DocsWorld):
+    def listing(self):
+        status, body, resp = self.request("GET", "/api/docs")
+        self.assertEqual(status, 200)
+        self.assertEqual(resp.getheader("X-Content-Type-Options"), "nosniff")
+        return json.loads(body)
+
+    def test_the_allowed_documents_are_listed_state_first_with_no_other_extension(self):      # S8
+        (self.docs / "data.json").write_text("{}")
+        (self.docs / "run.sh").write_text("x")
+        (self.docs / "sample.html").write_text("<p>s</p>")
+        (self.repo_docs / "other.md").write_text("# o")
+        got = self.listing()
+        paths = [d["path"] for d in got["docs"]]
+        self.assertIn("sample.html", paths)
+        self.assertIn("guide.html", paths)
+        self.assertLess(paths.index("sample.html"), paths.index("guide.html"))
+        self.assertEqual([d["root"] for d in got["docs"] if d["path"] == "sample.html"], ["state"])
+        for d in got["docs"]:
+            self.assertIn(os.path.splitext(d["path"])[1], ui_docs.TYPES)
+        self.assertEqual(self.request("GET", "/docs/" + paths[0])[0], 200)   # every listed path is servable
+
+    def test_a_listed_name_comes_from_the_first_root_only(self):
+        (self.repo_docs / "note.html").write_text("repo copy")
+        self.assertEqual([d["root"] for d in self.listing()["docs"] if d["path"] == "note.html"], ["state"])
+
+    def test_nothing_unsafe_is_listed(self):                                                   # S9
+        os.symlink(Path(self.outside.name) / "secret.html", self.docs / "link.html")
+        os.symlink(self.outside.name, self.docs / "linkdir")
+        os.mkfifo(self.docs / "pipe.html")
+        (self.docs / "page.exe").write_text("x")
+        (self.docs / "back\\slash.md").write_text("x")
+        (self.docs / "dir.html").mkdir()
+        (self.repo_docs / "link.html").write_text("a repo file under a name the first root refuses")
+        paths = [d["path"] for d in self.listing()["docs"]]
+        for bad in ("link.html", "pipe.html", "page.exe", "dir.html"):
+            self.assertNotIn(bad, paths)
+        for path in paths:
+            self.assertNotIn("..", path.split("/"))
+            self.assertNotIn("\\", path)
+            self.assertNotIn("linkdir", path)
+            self.assertNotIn("secret", path)
+
+    def test_the_count_and_the_depth_are_bounded(self):                                         # S9
+        deep = self.docs
+        for i in range(ui_docs.LIST_DEPTH_MAX + 2):
+            deep = deep / ("d%d" % i)
+        deep.mkdir(parents=True)
+        (deep / "deep.md").write_text("x")
+        (self.docs / "d0" / "shallow.md").write_text("x")
+        old = ui_docs.LIST_FILES_MAX
+        ui_docs.LIST_FILES_MAX = 5
+        self.addCleanup(setattr, ui_docs, "LIST_FILES_MAX", old)
+        for i in range(30):
+            (self.docs / ("f%02d.md" % i)).write_text("x")
+        got = self.listing()
+        self.assertLessEqual(len(got["docs"]), 5)
+        self.assertIs(got["truncated"], True)
+        ui_docs.LIST_FILES_MAX = old
+        got = self.listing()
+        self.assertNotIn("deep.md", [d["path"].split("/")[-1] for d in got["docs"]])
+        self.assertIn("shallow.md", [d["path"].split("/")[-1] for d in got["docs"]])
+        for d in got["docs"]:
+            self.assertLessEqual(d["path"].count("/"), ui_docs.LIST_DEPTH_MAX)
+
+    def test_a_missing_directory_is_an_empty_list_with_a_reason(self):                           # S10
+        shutil.rmtree(self.docs)
+        shutil.rmtree(self.repo_docs)
+        got = self.listing()
+        self.assertEqual(got["docs"], [])
+        self.assertTrue(got["reason"])
+
+    def test_a_root_that_is_a_link_is_not_listed_and_a_pipe_never_blocks(self):                 # S10
+        shutil.rmtree(self.docs)
+        os.symlink(self.outside.name, self.docs)
+        (self.repo_docs / "pipe.md").touch()
+        os.unlink(self.repo_docs / "pipe.md")
+        os.mkfifo(self.repo_docs / "pipe.md")
+        started = time.monotonic()
+        got = self.listing()
+        self.assertLess(time.monotonic() - started, 2)
+        self.assertEqual([d["path"] for d in got["docs"]], ["guide.html"])
+
+    def test_a_slow_walk_is_cut_by_the_clock(self):                                            # S10
+        ticks = iter(range(0, 1000))
+        got = ui_docs.list_docs([("state", str(self.docs)), ("repo", str(self.repo_docs))], clock=lambda: next(ticks) * 10.0)
+        self.assertIs(got["truncated"], True)
+        self.assertTrue(got["reason"])
+
+    def test_it_is_read_only_and_takes_no_query_and_a_wrong_host_is_refused(self):
+        self.assertEqual(self.request("POST", "/api/docs", {}, self.good_headers())[0], 404)
+        self.assertEqual(self.request("PUT", "/api/docs", {}, self.good_headers())[0], 405)
+        self.assertEqual(self.request("GET", "/api/docs?x=1")[0], 400)
+        self.assertEqual(self.request("GET", "/api/docs", host="evil.example")[0], 403)
+
+    def test_the_helper_never_raises_on_a_missing_or_odd_root(self):
+        self.assertEqual(ui_docs.list_docs([("state", "/nonexistent-dir-for-test"), ("repo", "")])["docs"], [])
+        self.assertEqual(ui_docs.list_docs([])["docs"], [])
 
 
 class TestUiPhase2Scope(Base):
