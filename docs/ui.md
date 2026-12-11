@@ -22,6 +22,7 @@ Open the address it prints (default `http://127.0.0.1:8765/`). Stop it with Ctrl
   (no outside library). Both wrap `fleetkit.trace.reader` (`list_traces`, `load_trace`) over `<state>/traces` with the fleet's trace scrub, and the
   strings are scrubbed again and cut to a length. The server never parses a trace file itself; the reader skips corrupt lines, refuses links and is bounded.
   The `ask` is exactly one `owner/repo#N`; anything else is 400.
+- **Docs list.** `GET /api/docs` (GET only, no query) lists the allowed documents of the state docs directory, then the repository's: no link, pipe or other non-regular entry, only `.html .md .png .css .svg`, at most 200 entries, 4 directory levels and about a second; a missing directory gives an empty list with a `reason`. The page links each as `/docs/<path>`.
 - **Docs.** `GET /docs/<path>` serves a local document from `<state>/docs/` first and the repository's `docs/` second (a name missing in the first is looked
   up in the second; a refusal never falls through). The path is decoded once; an empty segment, `.`, `..`, a backslash, a control character or an absolute
   path is 403; a link anywhere on the path, a directory, a pipe or any non-regular file is 403; a file over 2 MiB is 403; only `.html .md .png .css .svg`
@@ -52,6 +53,9 @@ Open the address it prints (default `http://127.0.0.1:8765/`). Stop it with Ctrl
 | `/api/trace` query `ask` | `TestUiTraces.test_no_trace_is_an_empty_answer_and_a_bad_ask_is_refused`, `TestUiPhase2Scope` | loosen `ASK_RE` to accept `..` |
 | Trace files (via `fleetkit.trace.reader`) | `TestUiTraces` (corrupt line skipped, a link not read, scrub applied) | call `open()` on a `.jsonl` here instead of the reader |
 | `/docs/<path>` | `TestUiDocs.test_every_path_trick...`, `test_a_file_over_the_cap...`, `test_a_link_in_the_repo_docs...` | join the path to the root without the per-part link check |
+| `GET /api/docs` (listing; no input but the file names under the two docs roots) | `TestUiDocsList` (state first, no link or odd name, count and depth bound, missing root, slow clock, POST 404) | `follow_symlinks=True` in the walk, or drop `LIST_FILES_MAX` |
+| A prompt's command text | `TestUiCommand` (kept to 2000 characters with newlines, `truncated` flag, scrubbed per line) | cut at `TEXT_MAX` again |
+| Page script and style | `TestUiPolishPage` (nonce on every tag, no `innerHTML`, no outside address, one write route) | add an inline handler attribute |
 | Docs response headers | `TestUiDocs.test_a_doc_of_each_root...` | drop the CSP header |
 
 ### Adversarial checklist, for the new routes

@@ -89,7 +89,7 @@ dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;marg
 .panel{border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;margin-top:.6rem;background:var(--card)}
 .wfhead{display:flex;align-items:center;gap:.6rem}.wfhead h3{flex:1;margin:0;overflow-wrap:anywhere}
 .msg{color:var(--dim);margin:.2rem 0}
-ul.docs{margin:.3rem 0;padding-left:1.2rem}
+ul.docs{margin:.3rem 0;padding-left:1.2rem;max-height:14rem;overflow:auto}
 </style>
 <script nonce="@@NONCE@@">
 (function () { try { var t = localStorage.getItem("fleet-theme"); if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {} })();
@@ -148,8 +148,8 @@ function promptCard(x, now) {
   const meta = el("div", undefined, "meta");
   meta.append(el("span", "Agent: " + (x.agent || "unknown")), el("span", "Waiting: " + (age(x.since, now) || x.since || "unknown")), el("span", "Id: " + x.id));
   card.append(meta);
-  if (x.command) {
-    const long = x.command.length > 300 || x.command.split("\n").length > 6;
+  if (x.command && (x.command !== x.title || x.command.length > 80 || x.command.indexOf("\n") >= 0)) {
+    const long = x.command.length > 200 || x.command.split("\n").length > 4;
     const pre = el("pre", x.command, "cmd" + (long && !st.open ? " clamped" : ""));
     card.append(pre);
     if (x.truncated) card.append(el("div", "Shortened: only the first " + x.command.length + " characters are shown.", "msg bad"));
