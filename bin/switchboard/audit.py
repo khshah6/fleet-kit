@@ -365,7 +365,8 @@ def refuse_private_names(repo, values):
     builtin = []
     if os.environ.get("FLEET_PRIVATE_NAMES", "").strip() or not os.environ.get("FLEET_SWITCHBOARD_UNDER_TEST"):
         builtin = [(1000 + n, rx) for n, rx in enumerate(BUILTIN_PRIVATE_TERMS, 1)]
-        builtin.append((1000 + len(BUILTIN_PRIVATE_TERMS) + 1, extra_rx))
+        if not (isinstance(repo, str) and repo and extra_rx.search(repo)):  # a repository may carry its own name
+            builtin.append((1000 + len(BUILTIN_PRIVATE_TERMS) + 1, extra_rx))
     if not terms and not builtin:
         return
     for text in _strings_of(list(values)):
