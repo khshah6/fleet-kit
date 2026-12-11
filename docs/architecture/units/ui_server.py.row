@@ -1,0 +1,1 @@
+| `ui_server.py` | 5 | `fleet-switchboard ui`: the loopback-only local web app, live status over SSE and one-click allow or deny | `cloud_worker.py` |

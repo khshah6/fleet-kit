@@ -639,6 +639,7 @@ triage-sample:read_findings
 triage-sample:summarise
 triage_digest.py:read_json
 work_sync.py:_read_json
+ui_view.py:parse_answer
 """.split()
 
     _SCAN_CACHE = {}   # source text -> function names holding a json load; the AST walk of an unchanged file is done once per class

@@ -648,6 +648,21 @@ class TestAnswerARequest(WriteWorld):
         self.main("decisions", "answer", self.id_of("shell"), "allow")
         self.assertEqual([e["phase"] for e in self.audit_events("decisions.answer")], ["intent", "result"])
 
+    def test_the_owners_click_in_the_ui_is_audited_as_via_ui_and_an_agent_cannot_claim_it(self):
+        self.blocked()
+        with mock.patch.dict(os.environ, {"FLEET_ANSWER_VIA": "ui"}):
+            self.main("decisions", "answer", self.id_of("shell"), "allow")   # an agent caller (cos): the marker is ignored
+            agent_lines = json.dumps(self.audit_events("decisions.answer"))
+            self.assertNotIn('"via"', agent_lines)
+            os.environ.pop("HERDR_PANE_ID", None)   # a plain shell: the owner
+            self.world.v2.ask_permission(self.sid, resources=["ls -la"], timed=True)
+            code, out, err = self.main("decisions", "answer", self.id_of("ls -la"), "deny")
+            self.assertEqual(code, 0, err)
+        events = self.audit_events("decisions.answer")[2:]
+        self.assertEqual([e["phase"] for e in events], ["intent", "result"])
+        self.assertEqual(events[0]["detail"]["via"], "ui")   # the intent line names it; the result line shares its call id
+        self.assertEqual(events[0]["call"], events[1]["call"])
+
     def test_a_permission_request_is_answered_allow_or_deny_only(self):
         self.blocked()
         code, out, err = self.main("decisions", "answer", self.id_of("shell"), "sure")

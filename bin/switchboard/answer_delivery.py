@@ -48,6 +48,8 @@ class HarnessReplyDelivery(decision_core.AnswerDelivery):
         subject = "request:%s:%s" % (session, request)
         detail = {"decision": ident, "kind": kind, "agent": decision.get("agent"), "by": name,
                   "note": _one_line(note or "", 200)}
+        if name is None and os.environ.get("FLEET_ANSWER_VIA") == "ui":   # the owner's click in `fleet-switchboard ui`: a plain shell only, an agent cannot claim it; audited as such
+            detail["via"] = "ui"
         if kind == "permission":
             choice = value.strip().lower()
             if choice not in ("allow", "deny"):
