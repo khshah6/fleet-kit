@@ -181,6 +181,102 @@ class TestUiRefusals(UiWorld):
         self.assertNotRegex(body.decode(), r"https?://")
 
 
+class TestUiPolishPage(UiWorld):
+    def page(self):
+        return self.request("GET", "/")[1].decode()
+
+    def test_the_page_is_themeable_with_a_viewport_a_color_scheme_a_dark_rule_and_a_toggle(self):    # S2
+        page = self.page()
+        self.assertEqual(len(re.findall(r'<meta name="viewport"', page)), 1)
+        self.assertEqual(len(re.findall(r'<meta name="color-scheme" content="light dark">', page)), 1)
+        self.assertIn("prefers-color-scheme:dark", page.replace(" ", ""))
+        toggles = re.findall(r'<button id="theme"[^>]*>', page)
+        self.assertEqual(len(toggles), 1)
+        self.assertIn("aria-label=", toggles[0])
+        self.assertIn("localStorage", page)
+        self.assertIn("try {", page)   # a blocked storage never breaks the page
+
+    def test_the_page_keeps_the_strict_csp_and_adds_nothing_inline_without_the_nonce(self):         # S12
+        status, body, resp = self.request("GET", "/")
+        page, csp = body.decode(), resp.getheader("Content-Security-Policy")
+        nonce = re.search(r"script-src 'nonce-([^']+)'", csp).group(1)
+        self.assertNotIn("unsafe-inline", csp)
+        self.assertNotIn("unsafe-eval", csp)
+        tags = re.findall(r"<(?:script|style)\b[^>]*>", page)
+        self.assertTrue(tags)
+        for tag in tags:
+            self.assertIn('nonce="%s"' % nonce, tag)
+        self.assertNotIn("innerHTML", page)
+        self.assertNotIn("insertAdjacentHTML", page)
+        self.assertNotIn("document.write", page)
+        self.assertNotRegex(page, r"https?://")
+        self.assertNotRegex(page, r"\son[a-z]+=\"")   # no inline event handler attribute
+        self.assertNotRegex(page, r"\sstyle=")           # no inline style attribute (the CSP would refuse it)
+
+    # Source-presence checks only: the repo runs no JavaScript, so the browser behaviour is measured by a tester's headless run, not here.
+    def test_the_page_keeps_a_settled_card_with_one_result_note_and_states_each_empty_section_once(self):   # S5, S11
+        page = self.page()
+        self.assertIn("Answered: ", page)                 # the result note a settled card shows
+        self.assertIn("doneAt", page)                     # a settled card is kept for a while after the snapshot drops it
+        self.assertIn("No local documents in the state docs directory yet", page)   # the docs message when only the repo lists documents
+        self.assertIn("No lanes are reported yet", page)
+        self.assertRegex(page, r"\.wfdur\{[^}]*white-space:nowrap")
+
+    def test_the_only_write_route_is_the_answer_route(self):                                       # S12
+        tree = ast.parse(Path(ui_server.__file__).read_text())
+        post = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "do_POST")
+        routes = {c.value for c in ast.walk(post) if isinstance(c, ast.Constant) and isinstance(c.value, str) and c.value.startswith("/")}
+        self.assertEqual(routes, {"/api/answer"})
+        for path in ("/api/docs", "/api/traces", "/api/snapshot", "/docs/x.md", "/"):
+            self.assertEqual(self.request("POST", path, {}, self.good_headers())[0], 404, path)
+
+
+class TestUiCommand(Base):
+    def shape(self, command):
+        snap = ui_view.shape_snapshot({"decisions": [{"id": "p1", "kind": "permission", "tier": "human", "title": "bash", "command": command, "agent": "a", "since": "t"}]},
+                                      "ok", None, "ok", scrub)
+        return snap["prompts"][0]
+
+    def test_a_command_below_the_bound_keeps_its_length_and_newlines(self):                         # S4
+        command = "\n".join(["y" * 213] * 7)[:1500]
+        got = self.shape(command)
+        self.assertEqual(len(got["command"]), len(command))
+        self.assertEqual(got["command"].count("\n"), command.count("\n"))
+        self.assertIs(got["truncated"], False)
+        self.assertGreater(len(got["command"]), ui_view.TEXT_MAX)   # it is not cut at the old 200
+
+    def test_a_longer_command_is_cut_at_the_bound_with_an_explicit_flag(self):                      # S4
+        command = "\n".join(["z" * 99] * 25)
+        self.assertGreater(len(command), ui_view.COMMAND_MAX)
+        got = self.shape(command)
+        self.assertLessEqual(len(got["command"]), ui_view.COMMAND_MAX)
+        self.assertGreater(len(got["command"]), ui_view.TEXT_MAX)
+        self.assertIs(got["truncated"], True)
+        self.assertIs(self.shape("a" * (ui_view.COMMAND_MAX + 500))["truncated"], True)
+
+    def test_a_command_goes_through_the_scrub_line_by_line(self):                                     # S4
+        got = self.shape("echo ok\nTOKEN=secret-value\nls")
+        seen = []
+        ui_view.shape_command("echo ok\nTOKEN=secret-value\nls", lambda text, limit: seen.append(text) or text.replace("secret-value", "[removed]"))
+        self.assertEqual(seen, ["echo ok", "TOKEN=secret-value", "ls"])
+        self.assertEqual(ui_view.shape_command("a\nTOKEN=secret-value", lambda t, n: t.replace("secret-value", "[removed]"))[0], "a\nTOKEN=[removed]")
+        self.assertEqual(got["command"].count("\n"), 2)
+
+    def test_the_line_bound_crlf_blank_lines_and_a_shortening_scrub(self):                         # S4
+        many, cut = ui_view.shape_command("\n".join(["x"] * (ui_view.COMMAND_LINES_MAX + 20)), scrub)
+        self.assertIs(cut, True)
+        self.assertLessEqual(many.count("\n") + 1, ui_view.COMMAND_LINES_MAX)
+        text, cut = ui_view.shape_command("a\r\n\nb", scrub)
+        self.assertEqual((text, cut), ("a\n\nb", False))
+        text, cut = ui_view.shape_command("x" * 50, lambda t, n: t[:10])   # a scrub that returns less than it was given
+        self.assertEqual(text, "x" * 10)
+
+    def test_a_prompt_without_a_command_field_shows_its_title_as_the_command_and_odd_types_are_empty(self):
+        self.assertEqual(self.shape(None)["command"], "bash")
+        self.assertEqual(self.shape(5)["command"], "bash")
+        self.assertEqual(ui_view.shape_command(None, scrub), ("", False))
+
+
 class TestUiBind(Base):
     def test_it_listens_on_loopback_only_and_has_no_host_option(self):               # S5
         with tempfile.TemporaryDirectory() as d:

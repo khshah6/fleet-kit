@@ -12,6 +12,7 @@ Python 3.9 standard library only.
 """
 import os
 import stat
+import time
 import urllib.parse
 
 MAX_BYTES = 2 * 1024 * 1024
@@ -19,6 +20,10 @@ TYPES = {".html": "text/html; charset=utf-8", ".md": "text/plain; charset=utf-8"
          ".svg": "image/svg+xml"}
 CSP = "default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; sandbox; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 PATH_MAX = 512
+LIST_FILES_MAX = 200      # `list_docs`: at most this many entries in the answer
+LIST_DEPTH_MAX = 4        # directories below a root that the listing enters
+LIST_ENTRIES_SEEN_MAX = 2000   # directory entries looked at in all (a flat huge directory cannot stall the answer)
+LIST_SECONDS_MAX = 1.0
 
 
 class NotServed(Exception):
@@ -106,3 +111,83 @@ def read_doc(roots, raw):
             raise NotServed(403, "not served")
         return TYPES[os.path.splitext(parts[-1])[1].lower()], data
     raise NotServed(404, "not found")
+
+
+def _listable_name(name):
+    return bool(name) and name not in (".", "..") and "\\" not in name and not any(ord(c) < 32 or ord(c) == 127 for c in name) and len(name) <= 200 \
+        and os.path.splitext(name)[1].lower() in TYPES
+
+
+def list_docs(roots, clock=time.monotonic):
+    """The listing behind `GET /api/docs`: {"docs": [{"path", "root", "size"}], "truncated": bool, "reason": str}. `roots` is a list of (label, directory), the
+    first label winning a repeated path. Reading only: it never opens a file, uses `lstat`-style entries (a link, a pipe, a device or any other non-regular entry
+    is skipped and also hides the same name in a later root, as `read_doc` would refuse it), only the allowed extensions, at most LIST_FILES_MAX entries,
+    LIST_DEPTH_MAX directory levels, LIST_ENTRIES_SEEN_MAX entries looked at and LIST_SECONDS_MAX seconds. A missing or unreadable root is skipped with a reason; it never raises."""
+    deadline = clock() + LIST_SECONDS_MAX
+    found, seen, hidden, state = [], set(), set(), {"looked": 0, "truncated": False}
+    reasons = []
+
+    def over():
+        if len(found) >= LIST_FILES_MAX or state["looked"] >= LIST_ENTRIES_SEEN_MAX or clock() > deadline:
+            state["truncated"] = True
+            return True
+        return False
+
+    def walk(label, top, prefix, depth):
+        try:
+            with os.scandir(top) as it:
+                entries = []
+                for entry in it:
+                    entries.append(entry)
+                    if len(entries) >= LIST_ENTRIES_SEEN_MAX:
+                        state["truncated"] = True
+                        break
+        except OSError:
+            return False
+        for entry in sorted(entries, key=lambda e: e.name):
+            if over():
+                return True
+            state["looked"] += 1
+            name = entry.name
+            rel = prefix + [name]
+            try:
+                if entry.is_symlink():
+                    hidden.add("/".join(rel))   # a linked file or directory hides its name: `read_doc` refuses it in every root
+                    continue
+                if entry.is_dir(follow_symlinks=False):
+                    if depth < LIST_DEPTH_MAX and name not in (".", "..") and "\\" not in name and not any(ord(c) < 32 or ord(c) == 127 for c in name):
+                        if walk(label, entry.path, rel, depth + 1):
+                            return True
+                    elif depth >= LIST_DEPTH_MAX:
+                        state["truncated"] = True
+                    continue
+                if not _listable_name(name):
+                    continue
+                key = "/".join(rel)
+                if not entry.is_file(follow_symlinks=False):
+                    hidden.add(key)
+                    continue
+                if key in seen or any("/".join(rel[:i]) in hidden for i in range(1, len(rel) + 1)):
+                    continue
+                size = entry.stat(follow_symlinks=False).st_size
+            except OSError:
+                continue
+            if size > MAX_BYTES:
+                hidden.add(key)
+                continue
+            seen.add(key)
+            found.append({"path": key, "root": label, "size": size})
+        return False
+
+    for label, root in roots:
+        if not root or not os.path.isdir(root) or os.path.islink(root):
+            reasons.append("the %s docs directory is not there" % label)
+            continue
+        if walk(label, root, [], 0):
+            break
+    reason = ""
+    if not found:
+        reason = "; ".join(reasons) or "no .html, .md, .png, .css or .svg document was found"
+    elif state["truncated"]:
+        reason = "the list is cut at its bound"
+    return {"docs": found, "truncated": state["truncated"], "reason": reason}
