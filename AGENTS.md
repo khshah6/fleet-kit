@@ -29,3 +29,13 @@ Run the suites before you open a PR: `bin/test-switchboard`, `bin/test-fleet-doc
 `bin/test-fleet-doctor-heartbeat`, `bin/test-heartbeat`, `bin/test-health-records`, `bin/test-gh-hold`, `bin/test-workflow-split` (each prints `RESULT: PASS`), `node --test plugins/fleet-hooks/index.test.mjs` and `node --test plugins/fleet-decisions-tui/health.test.mjs`.
 
 A test never pins an exact set or size (an argument list, environment names, settings, flags, file sizes, line or word counts, or any set a normal change grows): it checks behaviour and real safety properties (no secret in an output, no untrusted interpolation, a required item present). A reviewer flags such a test and never asks for one.
+
+## Lean-first for stateful work
+
+Stateful work (a lifecycle, protocol, custody of a resource, or UI state with transitions) is Lean-first by default: its
+plan carries a `## Lean FSM` section or one `Lean exemption:` line with the reason (pure wiring, infrastructure
+configuration, one-line fixes and stateless UI, docs or refactors are exempt by default; any honest exemption is accepted).
+The Phase 0 exit gate is a Lean model with zero `sorry`, zero `admit`, zero custom `axiom` and zero warnings, plus exported,
+checked-in golden vectors; Phase 1 and later must pass a vector-parity test. Limit: Lean compiles today only in the
+repository CI job `fsm-proofs`; Floor workers cannot compile Lean. The full rule is in
+[docs/plan-template.md](docs/plan-template.md#lean-first-for-stateful-work-default).

@@ -1010,6 +1010,7 @@ def verify_mode_agreement(state_dir=STATE_DIR, env=None, app_root=APP_ROOT):
 FLOOR_HTTP_URL = os.environ.get("FLOOR_HTTP_URL", "http://floor-controller.cw.svc.cluster.local:8080").rstrip("/")
 FLOOR_ROUTE_RE = re.compile(r"^/v1/floor/sessions(?:/([A-Za-z0-9_.-]{1,128})/(?:findings|console))?$")
 FLOOR_BODY_CAP = 256 * 1024
+FLOOR_LIMIT_MAX = 200
 
 
 def floor_auth_header(incoming_auth, secret):
@@ -1033,9 +1034,17 @@ def floor_proxy(method, raw_path, incoming_auth, secret, verify):
     if method != "GET":
         return 405, {"error": "method not allowed"}
     url = FLOOR_HTTP_URL + parts.path
-    repo = parse_qs(parts.query).get("repo")
-    if repo and not match.group(1):
-        url += "?" + urlencode({"repo": repo[0]})
+    query = parse_qs(parts.query)
+    forward = {}
+    if not match.group(1):
+        repo = query.get("repo")
+        if repo:
+            forward["repo"] = repo[0]
+        limit = query.get("limit")
+        if limit and len(limit) == 1 and re.fullmatch(r"[0-9]{1,4}", limit[0]) and 1 <= int(limit[0]) <= FLOOR_LIMIT_MAX:
+            forward["limit"] = limit[0]
+    if forward:
+        url += "?" + urlencode(forward)
     req = urllib.request.Request(url, method="GET", headers={"X-Switchboard-Auth": floor_auth_header(incoming_auth, secret)})
     try:
         try:

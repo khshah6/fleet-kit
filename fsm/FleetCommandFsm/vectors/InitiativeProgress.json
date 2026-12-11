@@ -1,0 +1,845 @@
+{
+  "module": "InitiativeProgress",
+  "vectors": [
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-001",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "verify first fact"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 1,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-002",
+      "initial": {
+        "blocked": false,
+        "filled": 1,
+        "verified": 1
+      },
+      "name": "verify second fact"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 1,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-003",
+      "initial": {
+        "blocked": false,
+        "filled": 1,
+        "verified": 3
+      },
+      "name": "verify with progress behind"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 3,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-004",
+      "initial": {
+        "blocked": false,
+        "filled": 3,
+        "verified": 3
+      },
+      "name": "verify fourth fact"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factCapped"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-005",
+      "initial": {
+        "blocked": false,
+        "filled": 4,
+        "verified": 4
+      },
+      "name": "verify capped at four facts"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factCapped"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 2,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-006",
+      "initial": {
+        "blocked": true,
+        "filled": 2,
+        "verified": 4
+      },
+      "name": "verify capped keeps block"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 0,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-007",
+      "initial": {
+        "blocked": true,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "verify while blocked"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 1,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-008",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 1
+      },
+      "name": "advance with a verified fact"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-009",
+      "initial": {
+        "blocked": false,
+        "filled": 3,
+        "verified": 4
+      },
+      "name": "advance to the last segment"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 3
+        }
+      },
+      "id": "InitiativeProgress-010",
+      "initial": {
+        "blocked": false,
+        "filled": 1,
+        "verified": 3
+      },
+      "name": "advance mid bar"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedUnverified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-011",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "advance refused no fact progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedUnverified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-012",
+      "initial": {
+        "blocked": false,
+        "filled": 2,
+        "verified": 2
+      },
+      "name": "advance refused caught up progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedUnverified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-013",
+      "initial": {
+        "blocked": false,
+        "filled": 4,
+        "verified": 4
+      },
+      "name": "advance refused full bar progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 2,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-014",
+      "initial": {
+        "blocked": true,
+        "filled": 1,
+        "verified": 2
+      },
+      "name": "advance while blocked"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 1,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-015",
+      "initial": {
+        "blocked": false,
+        "filled": 1,
+        "verified": 3
+      },
+      "name": "retract fact above progress"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-016",
+      "initial": {
+        "blocked": false,
+        "filled": 3,
+        "verified": 3
+      },
+      "name": "retract fact clamps progress progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-017",
+      "initial": {
+        "blocked": false,
+        "filled": 1,
+        "verified": 1
+      },
+      "name": "retract last fact clamps to zero progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 3,
+          "verified": 3
+        }
+      },
+      "id": "InitiativeProgress-018",
+      "initial": {
+        "blocked": false,
+        "filled": 4,
+        "verified": 4
+      },
+      "name": "retract from full bar progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 1,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-019",
+      "initial": {
+        "blocked": true,
+        "filled": 2,
+        "verified": 2
+      },
+      "name": "retract keeps block"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedNoFact"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-020",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "retract refused no fact"
+    },
+    {
+      "action": {
+        "kind": "block"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "blockedShown"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-021",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "block empty bar no_silent_block"
+    },
+    {
+      "action": {
+        "kind": "block"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "blockedShown"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 2,
+          "verified": 3
+        }
+      },
+      "id": "InitiativeProgress-022",
+      "initial": {
+        "blocked": false,
+        "filled": 2,
+        "verified": 3
+      },
+      "name": "block keeps progress no_silent_block"
+    },
+    {
+      "action": {
+        "kind": "block"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "blockedShown"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-023",
+      "initial": {
+        "blocked": false,
+        "filled": 4,
+        "verified": 4
+      },
+      "name": "block full bar no_silent_block"
+    },
+    {
+      "action": {
+        "kind": "block"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "blockedShown"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 1,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-024",
+      "initial": {
+        "blocked": true,
+        "filled": 1,
+        "verified": 1
+      },
+      "name": "block again is still shown no_silent_block"
+    },
+    {
+      "action": {
+        "kind": "unblock"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unblocked"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-025",
+      "initial": {
+        "blocked": true,
+        "filled": 2,
+        "verified": 2
+      },
+      "name": "unblock clears block"
+    },
+    {
+      "action": {
+        "kind": "unblock"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unblocked"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-026",
+      "initial": {
+        "blocked": true,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "unblock empty bar"
+    },
+    {
+      "action": {
+        "kind": "unblock"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedNotBlocked"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 2
+        }
+      },
+      "id": "InitiativeProgress-027",
+      "initial": {
+        "blocked": false,
+        "filled": 2,
+        "verified": 2
+      },
+      "name": "unblock refused not blocked"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factVerified"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-028",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 0
+      },
+      "name": "bounds lower edge progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "verify"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "factCapped"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-029",
+      "initial": {
+        "blocked": false,
+        "filled": 4,
+        "verified": 4
+      },
+      "name": "bounds upper edge progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-030",
+      "initial": {
+        "blocked": true,
+        "filled": 3,
+        "verified": 4
+      },
+      "name": "bounds upper edge advance progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 3
+        }
+      },
+      "id": "InitiativeProgress-031",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 4
+      },
+      "name": "bounds retract from cap progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 0,
+          "verified": 0
+        }
+      },
+      "id": "InitiativeProgress-032",
+      "initial": {
+        "blocked": false,
+        "filled": 0,
+        "verified": 1
+      },
+      "name": "bounds retract to zero progress_bounds_exact"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "refusedUnverified"
+          }
+        ],
+        "state": {
+          "blocked": true,
+          "filled": 1,
+          "verified": 1
+        }
+      },
+      "id": "InitiativeProgress-033",
+      "initial": {
+        "blocked": true,
+        "filled": 1,
+        "verified": 1
+      },
+      "name": "block unverified claim stays refused no_silent_block"
+    },
+    {
+      "action": {
+        "kind": "advance"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "advanced"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 4,
+          "verified": 4
+        }
+      },
+      "id": "InitiativeProgress-034",
+      "initial": {
+        "blocked": false,
+        "filled": 3,
+        "verified": 4
+      },
+      "name": "advance full facts progress_never_exceeds_verified_facts"
+    },
+    {
+      "action": {
+        "kind": "retract"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retracted"
+          }
+        ],
+        "state": {
+          "blocked": false,
+          "filled": 2,
+          "verified": 3
+        }
+      },
+      "id": "InitiativeProgress-035",
+      "initial": {
+        "blocked": false,
+        "filled": 2,
+        "verified": 4
+      },
+      "name": "retract above progress keeps bar progress_never_exceeds_verified_facts"
+    }
+  ]
+}

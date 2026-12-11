@@ -37,3 +37,5 @@ it only frames and hashes rows that match the four-field ASCII shape and never c
 - output: `<code>` or `<code>.<kind>` (`accepted`, `refused.closedAsk`).
 
 Lean runs at build/CI time only. Nothing at runtime needs it.
+
+The Fleet Command skeleton is in `fsm/FleetCommandFsm/`; the fast checks are in `tier1.sh` at the repository root.

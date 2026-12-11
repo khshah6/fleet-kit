@@ -1,0 +1,1602 @@
+{
+  "module": "FleetLiveness",
+  "vectors": [
+    {
+      "action": {
+        "act": "busy",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-001",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "report new busy worker with fresh beat"
+    },
+    {
+      "action": {
+        "act": "busy",
+        "beat": "stale",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "stale",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-002",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "busy_never_misclassified_dead: report new busy worker with stale beat"
+    },
+    {
+      "action": {
+        "act": "busy",
+        "beat": "gone",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "gone",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-003",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "busy_never_misclassified_dead: report new busy worker with gone beat"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-004",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "report new idle worker with fresh beat"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "stale",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "stale",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-005",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "report new idle worker with stale beat"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "gone",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "gone",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-006",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "report new idle worker with gone beat"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-007",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "blocked_without_owner_label_flags_silent: report new blocked worker with fresh beat"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "stale",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "stale",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-008",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "dead_suppresses_lower_alarms: report new blocked worker with stale beat"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "gone",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "gone",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-009",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "dead_suppresses_lower_alarms: report new blocked worker with gone beat"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": true
+            },
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-010",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": true
+          },
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 2,
+            "owner": false
+          }
+        ]
+      },
+      "name": "report existing keeps owner label"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": true
+            },
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-011",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": true
+          },
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 2,
+            "owner": false
+          }
+        ]
+      },
+      "name": "report existing worker goes idle"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "stale",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "stale",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-012",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "dead_suppresses_lower_alarms: stale blocked without owner is dead only"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "fresh",
+        "id": 2,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-013",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "blocked_without_owner_label_flags_silent: pill follows the silent row"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "setOwner",
+        "owner": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": true
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-014",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "owner label set clears the silent flag"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "setOwner",
+        "owner": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-015",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": true
+          }
+        ]
+      },
+      "name": "owner label removed flags silent again"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "setOwner",
+        "owner": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "gone",
+              "id": 1,
+              "owner": true
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-016",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "gone",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "dead_suppresses_lower_alarms: owner label cannot revive a dead row"
+    },
+    {
+      "action": {
+        "id": 9,
+        "kind": "setOwner",
+        "owner": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 9,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-017",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "owner label on unknown worker is notFound"
+    },
+    {
+      "action": {
+        "kind": "rollup"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "stale",
+              "id": 2,
+              "owner": false
+            },
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 3,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-018",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 2,
+            "owner": false
+          },
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 3,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: dead beats silent"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "remove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "removed"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 3,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-019",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 2,
+            "owner": false
+          },
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 3,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: removing the dead row leaves silent"
+    },
+    {
+      "action": {
+        "id": 3,
+        "kind": "remove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 3,
+            "kind": "removed"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "stale",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-020",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 2,
+            "owner": false
+          },
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 3,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: removing the silent row keeps dead"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "remove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "removed"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": []
+        }
+      },
+      "id": "FleetLiveness-021",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "remove last worker gives ok pill"
+    },
+    {
+      "action": {
+        "id": 7,
+        "kind": "remove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 7,
+            "kind": "notFound"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "stale",
+              "id": 2,
+              "owner": false
+            },
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 3,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-022",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 2,
+            "owner": false
+          },
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 3,
+            "owner": false
+          }
+        ]
+      },
+      "name": "remove unknown worker is notFound"
+    },
+    {
+      "action": {
+        "kind": "rollup"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": []
+        }
+      },
+      "id": "FleetLiveness-023",
+      "initial": {
+        "pill": "ok",
+        "rows": []
+      },
+      "name": "health_pill_reflects_worst_severity: rollup on empty fleet is ok"
+    },
+    {
+      "action": {
+        "kind": "rollup"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-024",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 2,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: rollup all healthy is ok"
+    },
+    {
+      "action": {
+        "kind": "rollup"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-025",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: rollup silent only"
+    },
+    {
+      "action": {
+        "act": "busy",
+        "beat": "gone",
+        "id": 2,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "busy",
+              "beat": "gone",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-026",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "busy_never_misclassified_dead: busy worker with gone beat stays out of dead"
+    },
+    {
+      "action": {
+        "act": "busy",
+        "beat": "stale",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "stale",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-027",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "busy_never_misclassified_dead: existing worker turns busy and is silent not dead"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-028",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "gone",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: worker recovers and pill drops to ok"
+    },
+    {
+      "action": {
+        "act": "idle",
+        "beat": "gone",
+        "id": 2,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "idle",
+              "beat": "gone",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-029",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 2,
+            "owner": false
+          }
+        ]
+      },
+      "name": "health_pill_reflects_worst_severity: worker dies and pill rises to dead"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "fresh",
+        "id": 2,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "verdict",
+            "sev": "silent"
+          },
+          {
+            "kind": "pill",
+            "sev": "silent"
+          }
+        ],
+        "state": {
+          "pill": "silent",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 2,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-030",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "report new worker joins a healthy fleet"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "setOwner",
+        "owner": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": true
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-031",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "owner label on an idle worker changes no verdict"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "setOwner",
+        "owner": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "fresh",
+              "id": 1,
+              "owner": true
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-032",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": true
+          }
+        ]
+      },
+      "name": "owner label set twice stays ok"
+    },
+    {
+      "action": {
+        "act": "blocked",
+        "beat": "gone",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "dead"
+          },
+          {
+            "kind": "pill",
+            "sev": "dead"
+          }
+        ],
+        "state": {
+          "pill": "dead",
+          "rows": [
+            {
+              "act": "blocked",
+              "beat": "gone",
+              "id": 1,
+              "owner": true
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-033",
+      "initial": {
+        "pill": "ok",
+        "rows": [
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 1,
+            "owner": true
+          }
+        ]
+      },
+      "name": "dead_suppresses_lower_alarms: owned blocked worker with gone beat is dead"
+    },
+    {
+      "action": {
+        "act": "busy",
+        "beat": "fresh",
+        "id": 1,
+        "kind": "report"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "verdict",
+            "sev": "ok"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-034",
+      "initial": {
+        "pill": "dead",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "stale",
+            "id": 1,
+            "owner": false
+          }
+        ]
+      },
+      "name": "busy_never_misclassified_dead: busy fresh existing worker is ok"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "remove"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "removed"
+          },
+          {
+            "kind": "pill",
+            "sev": "ok"
+          }
+        ],
+        "state": {
+          "pill": "ok",
+          "rows": [
+            {
+              "act": "idle",
+              "beat": "fresh",
+              "id": 1,
+              "owner": false
+            },
+            {
+              "act": "busy",
+              "beat": "fresh",
+              "id": 3,
+              "owner": false
+            }
+          ]
+        }
+      },
+      "id": "FleetLiveness-035",
+      "initial": {
+        "pill": "silent",
+        "rows": [
+          {
+            "act": "idle",
+            "beat": "fresh",
+            "id": 1,
+            "owner": false
+          },
+          {
+            "act": "blocked",
+            "beat": "fresh",
+            "id": 2,
+            "owner": false
+          },
+          {
+            "act": "busy",
+            "beat": "fresh",
+            "id": 3,
+            "owner": false
+          }
+        ]
+      },
+      "name": "remove the middle worker keeps order"
+    }
+  ]
+}

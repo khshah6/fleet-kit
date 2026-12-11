@@ -4,7 +4,7 @@
 controller rows or floor-live rows; the Caretaker rows (status_render.is_caretaker) become `caretakers`, the rest are the work tiles and the
 velocity. `caretakers` optionally maps a repo to its owning Caretaker name (a Caretaker row of the same repo is the default owner).
 `health` is an optional list of (name, reason) pairs from switchboard_health; without it the idle Caretakers are computed here.
-`collect` is the I/O half: floor-live.json plus GET /v1/floor/sessions?limit=50 (bin/floor_status.py), merged by session id; a failed fetch
+`collect` is the I/O half: floor-live.json plus GET /v1/floor/sessions?limit=200 (bin/floor_status.py), merged by session id; a failed fetch
 never raises and is named in the view (`sessions_source`, `fetch_error`). `run` is the CLI half: it prints or writes the view; a fault in it is raised, not hidden.
 The model (merge, view, swarm panel) lives in `fleetkit/hud/view.py` and the public names delegate to it directly. The legacy bodies were deleted
 (Phase 3, docs/fleetkit-cutover.md): an import failure of fleetkit raises ImportError, and a fleetkit failure at call time is raised as RuntimeError
@@ -24,7 +24,7 @@ def _sibling(name, folder="."):
 
 
 _tiles, _velocity, _render, _health = (_sibling(n) for n in ("fleet_hud_tiles", "fleet_hud_velocity", "status_render", "switchboard_health"))
-LIMIT, TIMEOUT_S = 50, 5
+LIMIT, TIMEOUT_S = _sibling("floor_status", "../bin").FETCH_LIMIT, 5
 SWARM_FILE, SWARM_DESC_FILE = "swarm.json", "swarm-description.json"   # both in the state dir; the first is written by the `swarm` CLI
 COST_KEYS = ("execution_cost", "coordination_cost", "coordination_share", "cached_tokens", "prompt_tokens", "cache_hit_ratio")
 

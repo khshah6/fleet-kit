@@ -1,0 +1,2449 @@
+{
+  "module": "InitiativeLifecycle",
+  "vectors": [
+    {
+      "action": {
+        "id": 1,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "draftAdded",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-001",
+      "initial": {
+        "drafts": [],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 0,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "addDraft into an empty initiative"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "draftAdded",
+            "n": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 2,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-002",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "addDraft second draft (multi-draft)"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "duplicate",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 2,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-003",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 2,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "addDraft duplicate id refused"
+    },
+    {
+      "action": {
+        "id": 3,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 2,
+          "status": "ready",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-004",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 2,
+        "status": "ready",
+        "workers": []
+      },
+      "name": "addDraft after ready refused"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "approveDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "draftApproved",
+            "n": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-005",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 2,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "approveDraft marks one draft"
+    },
+    {
+      "action": {
+        "id": 9,
+        "kind": "approveDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unknown",
+            "n": 9
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-006",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "approveDraft unknown id"
+    },
+    {
+      "action": {
+        "etag": 2,
+        "kind": "edit",
+        "note": 7
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "edited",
+            "n": 3
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 7,
+          "queue": [],
+          "rev": 3,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-007",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 1,
+        "queue": [],
+        "rev": 2,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "optimistic_etag_prevents_clobber: matching etag edits"
+    },
+    {
+      "action": {
+        "etag": 2,
+        "kind": "edit",
+        "note": 9
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "conflict",
+            "n": 3
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 7,
+          "queue": [],
+          "rev": 3,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-008",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 7,
+        "queue": [],
+        "rev": 3,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "optimistic_etag_prevents_clobber: stale etag conflicts"
+    },
+    {
+      "action": {
+        "etag": 5,
+        "kind": "edit",
+        "note": 9
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "conflict",
+            "n": 3
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 7,
+          "queue": [],
+          "rev": 3,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-009",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 7,
+        "queue": [],
+        "rev": 3,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "optimistic_etag_prevents_clobber: etag from the future conflicts"
+    },
+    {
+      "action": {
+        "kind": "startDiscovery"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "discoveryStarted"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-010",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "startDiscovery from draft"
+    },
+    {
+      "action": {
+        "kind": "startDiscovery"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "ready",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-011",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "ready",
+        "workers": []
+      },
+      "name": "startDiscovery from ready refused"
+    },
+    {
+      "action": {
+        "kind": "finishDiscovery"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "discoveryFinished"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-012",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "finishDiscovery back to draft"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "readOnly"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-013",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "discovery_is_read_only: addDraft refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "approveDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "readOnly"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-014",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "discovery_is_read_only: approveDraft refused"
+    },
+    {
+      "action": {
+        "etag": 1,
+        "kind": "edit",
+        "note": 4
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "readOnly"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-015",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "discovery_is_read_only: edit with matching etag refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "readOnly"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 2,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-016",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 2,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "discovery_is_read_only: enqueue refused"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "pause"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 2,
+          "status": "discovery",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-017",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 2,
+        "status": "discovery",
+        "workers": []
+      },
+      "name": "discovery_is_read_only: standing order pause refused"
+    },
+    {
+      "action": {
+        "kind": "markReady"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "readied"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "ready",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-018",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "markReady with an approved draft"
+    },
+    {
+      "action": {
+        "kind": "markReady"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notApproved"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": false,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 1,
+          "status": "draft",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-019",
+      "initial": {
+        "drafts": [
+          {
+            "approved": false,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 1,
+        "status": "draft",
+        "workers": []
+      },
+      "name": "unapproved_draft_never_dispatches: markReady without approval refused"
+    },
+    {
+      "action": {
+        "kind": "activate"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "activated"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-020",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "ready",
+        "workers": []
+      },
+      "name": "activate from ready"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "queued",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            1
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-021",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "enqueue approved draft"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unapproved",
+            "n": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            1
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-022",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          1
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "unapproved_draft_never_dispatches: enqueue unapproved draft refused"
+    },
+    {
+      "action": {
+        "id": 9,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unapproved",
+            "n": 9
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-023",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "unapproved_draft_never_dispatches: enqueue unknown draft refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "duplicate",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            1
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-024",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          1
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "enqueue duplicate refused"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "enqueue"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [
+            1
+          ],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "paused",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-025",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          1
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": []
+      },
+      "name": "pause_stops_new_dispatches: enqueue while paused refused"
+    },
+    {
+      "action": {
+        "kind": "dispatchNext"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "dispatched",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-026",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          1,
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "dispatchNext moves the head to workers"
+    },
+    {
+      "action": {
+        "kind": "dispatchNext"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "emptyQueue"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-027",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "dispatchNext on an empty queue"
+    },
+    {
+      "action": {
+        "kind": "dispatchNext"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [
+            1,
+            2
+          ],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "paused",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-028",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          1,
+          2
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": []
+      },
+      "name": "pause_stops_new_dispatches: dispatchNext while paused refused"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "complete"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "completed",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [
+            1
+          ],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-029",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": [
+          1
+        ]
+      },
+      "name": "complete moves a worker to the ledger"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "complete"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "completed",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [
+            2
+          ],
+          "ledger": [
+            1
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "paused",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-030",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          2
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": [
+          1
+        ]
+      },
+      "name": "complete while paused still works"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "complete"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "unknown",
+            "n": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "active",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-031",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "active",
+        "workers": [
+          1
+        ]
+      },
+      "name": "complete unknown worker"
+    },
+    {
+      "action": {
+        "kind": "pause"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "halted"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            },
+            {
+              "approved": true,
+              "id": 3
+            }
+          ],
+          "held": [
+            2,
+            3
+          ],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "paused",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-032",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          },
+          {
+            "approved": true,
+            "id": 3
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          2,
+          3
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": [
+          1
+        ]
+      },
+      "name": "resume_restores_exact_queue: pause holds the queue"
+    },
+    {
+      "action": {
+        "kind": "resume"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "resumed"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            },
+            {
+              "approved": true,
+              "id": 3
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            2,
+            3
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-033",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          },
+          {
+            "approved": true,
+            "id": 3
+          }
+        ],
+        "held": [
+          2,
+          3
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": [
+          1
+        ]
+      },
+      "name": "resume_restores_exact_queue: resume gives back the same queue"
+    },
+    {
+      "action": {
+        "kind": "finish"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "closed"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [
+            1
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "done",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-034",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [
+          1
+        ],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "finish an idle active initiative"
+    },
+    {
+      "action": {
+        "kind": "finish"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notDrained"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [
+            1
+          ],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-035",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [
+          1
+        ],
+        "note": 0,
+        "queue": [
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "finish with work left refused"
+    },
+    {
+      "action": {
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stopped"
+          },
+          {
+            "kind": "drained",
+            "n": 1
+          },
+          {
+            "kind": "drained",
+            "n": 2
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            },
+            {
+              "approved": true,
+              "id": 3
+            }
+          ],
+          "held": [],
+          "ledger": [
+            4,
+            5
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "cancelled",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-036",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          },
+          {
+            "approved": true,
+            "id": 3
+          }
+        ],
+        "held": [],
+        "ledger": [
+          4,
+          5
+        ],
+        "note": 0,
+        "queue": [
+          3
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": [
+          1,
+          2
+        ]
+      },
+      "name": "cancel_is_terminal_and_drains_workers and cancel_preserves_completed_ledger: cancel active"
+    },
+    {
+      "action": {
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stopped"
+          },
+          {
+            "kind": "drained",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [
+            4
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "cancelled",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-037",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          2
+        ],
+        "ledger": [
+          4
+        ],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": [
+          1
+        ]
+      },
+      "name": "cancel_is_terminal_and_drains_workers: cancel paused drops held queue"
+    },
+    {
+      "action": {
+        "id": 7,
+        "kind": "addDraft"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [
+            4
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "cancelled",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-038",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [
+          4
+        ],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "cancelled",
+        "workers": []
+      },
+      "name": "cancel_is_terminal_and_drains_workers: addDraft after cancel refused"
+    },
+    {
+      "action": {
+        "kind": "activate"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "badStatus"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            }
+          ],
+          "held": [],
+          "ledger": [
+            1
+          ],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "done",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-039",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          }
+        ],
+        "held": [],
+        "ledger": [
+          1
+        ],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "done",
+        "workers": []
+      },
+      "name": "cancel_is_terminal_and_drains_workers: activate after done refused"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "pause"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "halted"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [
+            2
+          ],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "paused",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-040",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": [
+          1
+        ]
+      },
+      "name": "standing_order_exact_words: pause"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "resume"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "resumed"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": [
+            1
+          ]
+        }
+      },
+      "id": "InitiativeLifecycle-041",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          2
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": [
+          1
+        ]
+      },
+      "name": "standing_order_exact_words: resume"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "stopped"
+          },
+          {
+            "kind": "drained",
+            "n": 1
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [],
+          "rev": 3,
+          "status": "cancelled",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-042",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [
+          2
+        ],
+        "ledger": [],
+        "note": 0,
+        "queue": [],
+        "rev": 3,
+        "status": "paused",
+        "workers": [
+          1
+        ]
+      },
+      "name": "standing_order_exact_words: cancel"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "Pause"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notAnOrder"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-043",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "standing_order_exact_words: capital letter is not an order"
+    },
+    {
+      "action": {
+        "kind": "standingOrder",
+        "word": "pause now"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "notAnOrder"
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": true,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 0,
+          "queue": [
+            2
+          ],
+          "rev": 3,
+          "status": "active",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-044",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": true,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 0,
+        "queue": [
+          2
+        ],
+        "rev": 3,
+        "status": "active",
+        "workers": []
+      },
+      "name": "standing_order_exact_words: extra words are not an order"
+    },
+    {
+      "action": {
+        "etag": 3,
+        "kind": "edit",
+        "note": 8
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "edited",
+            "n": 4
+          }
+        ],
+        "state": {
+          "drafts": [
+            {
+              "approved": true,
+              "id": 1
+            },
+            {
+              "approved": false,
+              "id": 2
+            }
+          ],
+          "held": [],
+          "ledger": [],
+          "note": 8,
+          "queue": [],
+          "rev": 4,
+          "status": "ready",
+          "workers": []
+        }
+      },
+      "id": "InitiativeLifecycle-045",
+      "initial": {
+        "drafts": [
+          {
+            "approved": true,
+            "id": 1
+          },
+          {
+            "approved": false,
+            "id": 2
+          }
+        ],
+        "held": [],
+        "ledger": [],
+        "note": 2,
+        "queue": [],
+        "rev": 3,
+        "status": "ready",
+        "workers": []
+      },
+      "name": "edit while ready with matching etag"
+    }
+  ]
+}

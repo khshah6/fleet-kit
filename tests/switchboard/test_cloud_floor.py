@@ -1374,6 +1374,18 @@ class TestCloudAgents(FloorCase):
             self.assertIsNone(self.floor.SESSION_RE.fullmatch(bad), bad)
         auth = self.floor.verify_switchboard_auth(self.HEADER.replace("ses_0123456789abcdef", "ct-x-p3ok"), self.SECRET)
         self.assertEqual(auth["session"], "ct-x-p3ok")
+        self.assertTrue(self.floor.SESSION_RE.fullmatch("floor-controller"))
+        for bad in ("floor-controller2", "Floor-Controller", "floor-controller/..", "floor-controller-", " floor-controller", "xfloor-controller"):
+            self.assertIsNone(self.floor.SESSION_RE.fullmatch(bad), bad)
+
+    def test_auth_floor_controller_identity_still_needs_the_secret(self):
+        header = self.HEADER.replace("ses_0123456789abcdef", "floor-controller")
+        auth = self.floor.verify_switchboard_auth(header, self.SECRET)
+        self.assertEqual((auth["agent"], auth["session"], auth["charter"]), ("service-ops", "floor-controller", "acme-org/widget-service#10"))
+        with self.assertRaises(self.floor.FloorError) as ctx:
+            self.floor.verify_switchboard_auth(header.replace("s3cr3t", "nope"), self.SECRET)
+        self.assertEqual(ctx.exception.status, 401)
+        self.assertNotEqual(self.call("GET", "/v1/pane-outbox", header=header)[0], 401)
 
     def test_intent_and_decisions_are_recorded_and_listed(self):
         state = {}

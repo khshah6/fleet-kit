@@ -1,0 +1,1294 @@
+{
+  "module": "CompletedLedger",
+  "vectors": [
+    {
+      "action": {
+        "id": 1,
+        "kind": "start"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "started"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": [
+            1
+          ]
+        }
+      },
+      "id": "CompletedLedger-001",
+      "initial": {
+        "ledger": [],
+        "live": []
+      },
+      "name": "start on empty"
+    },
+    {
+      "action": {
+        "id": 2,
+        "kind": "start"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "started"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": [
+            1,
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-002",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1
+        ]
+      },
+      "name": "start second worker"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "start"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "startRefused"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": [
+            1
+          ]
+        }
+      },
+      "id": "CompletedLedger-003",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1
+        ]
+      },
+      "name": "start refused already live"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "start"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "startRefused"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-004",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": []
+      },
+      "name": "start refused already landed"
+    },
+    {
+      "action": {
+        "at": 10,
+        "id": 1,
+        "kind": "land",
+        "repo": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": [
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-005",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1,
+          2
+        ]
+      },
+      "name": "land live worker completed_ledger_monotonic"
+    },
+    {
+      "action": {
+        "at": 5,
+        "id": 4,
+        "kind": "land",
+        "repo": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 4,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 5,
+              "id": 4,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-006",
+      "initial": {
+        "ledger": [],
+        "live": []
+      },
+      "name": "land unseen worker"
+    },
+    {
+      "action": {
+        "at": 20,
+        "id": 2,
+        "kind": "land",
+        "repo": "acme/api-core"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 2,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-007",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": [
+          2
+        ]
+      },
+      "name": "land appends after existing completed_ledger_monotonic"
+    },
+    {
+      "action": {
+        "at": 30,
+        "id": 3,
+        "kind": "land",
+        "repo": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 3,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": [
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-008",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": [
+          2,
+          3
+        ]
+      },
+      "name": "land keeps other live workers"
+    },
+    {
+      "action": {
+        "at": 99,
+        "id": 1,
+        "kind": "land",
+        "repo": "acme/api-core"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-009",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": []
+      },
+      "name": "land duplicate refused"
+    },
+    {
+      "action": {
+        "at": 12,
+        "id": 1,
+        "kind": "land",
+        "repo": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "duplicate"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": [
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-010",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": [
+          2
+        ]
+      },
+      "name": "land duplicate leaves live alone"
+    },
+    {
+      "action": {
+        "at": 10,
+        "id": 1,
+        "kind": "land",
+        "repo": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            },
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-011",
+      "initial": {
+        "ledger": [
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": [
+          1
+        ]
+      },
+      "name": "land out of order time kept in order"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": [
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-012",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1,
+          2
+        ]
+      },
+      "name": "cancel live worker"
+    },
+    {
+      "action": {
+        "id": 3,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 3,
+            "kind": "cancelled"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-013",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          }
+        ],
+        "live": [
+          3
+        ]
+      },
+      "name": "cancel keeps ledger cancel_never_erases_landed_work"
+    },
+    {
+      "action": {
+        "id": 3,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 3,
+            "kind": "cancelRefused"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": [
+            2
+          ]
+        }
+      },
+      "id": "CompletedLedger-014",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": [
+          2
+        ]
+      },
+      "name": "cancel refused not live"
+    },
+    {
+      "action": {
+        "id": 1,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 1,
+            "kind": "cancelRefused"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-015",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": []
+      },
+      "name": "cancel refused landed id cancel_never_erases_landed_work"
+    },
+    {
+      "action": {
+        "id": 7,
+        "kind": "cancel"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 7,
+            "kind": "cancelRefused"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-016",
+      "initial": {
+        "ledger": [],
+        "live": []
+      },
+      "name": "cancel on empty refused"
+    },
+    {
+      "action": {
+        "kind": "cancelAll"
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              4,
+              5
+            ],
+            "kind": "drained"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-017",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": [
+          4,
+          5
+        ]
+      },
+      "name": "cancelAll drains live cancel_never_erases_landed_work"
+    },
+    {
+      "action": {
+        "kind": "cancelAll"
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [],
+            "kind": "drained"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-018",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          }
+        ],
+        "live": []
+      },
+      "name": "cancelAll with nothing live"
+    },
+    {
+      "action": {
+        "kind": "cancelAll"
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              1
+            ],
+            "kind": "drained"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-019",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1
+        ]
+      },
+      "name": "cancelAll empty ledger"
+    },
+    {
+      "action": {
+        "kind": "cancelAll"
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              6
+            ],
+            "kind": "drained"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-020",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": [
+          6
+        ]
+      },
+      "name": "cancelAll keeps full ledger cancel_never_erases_landed_work"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 30,
+        "window": 100
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              3,
+              2,
+              1
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-021",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip newest first just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 30,
+        "window": 20
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              3,
+              2,
+              1
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-022",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip window lower edge inclusive just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 31,
+        "window": 20
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              3,
+              2
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-023",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip one tick outside excluded just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 15,
+        "window": 100
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              1
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-024",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip future landing excluded just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 50,
+        "window": 10
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [],
+          "live": [
+            1
+          ]
+        }
+      },
+      "id": "CompletedLedger-025",
+      "initial": {
+        "ledger": [],
+        "live": [
+          1
+        ]
+      },
+      "name": "strip empty ledger"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 20,
+        "window": 0
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              2
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-026",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip window zero exact tick just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 1000,
+        "window": 10
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 30,
+              "id": 3,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-027",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          },
+          {
+            "at": 30,
+            "id": 3,
+            "repo": "acme/data-pipe"
+          }
+        ],
+        "live": []
+      },
+      "name": "strip nothing recent just_landed_recency_exact"
+    },
+    {
+      "action": {
+        "kind": "strip",
+        "now": 25,
+        "window": 10
+      },
+      "expected": {
+        "effects": [
+          {
+            "ids": [
+              2
+            ],
+            "kind": "strip"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            }
+          ],
+          "live": [
+            3
+          ]
+        }
+      },
+      "id": "CompletedLedger-028",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          }
+        ],
+        "live": [
+          3
+        ]
+      },
+      "name": "strip leaves state alone"
+    },
+    {
+      "action": {
+        "at": 40,
+        "id": 9,
+        "kind": "land",
+        "repo": "acme/web-app"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 9,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 40,
+              "id": 9,
+              "repo": "acme/web-app"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-029",
+      "initial": {
+        "ledger": [],
+        "live": []
+      },
+      "name": "land after cancel still recorded"
+    },
+    {
+      "action": {
+        "at": 50,
+        "id": 8,
+        "kind": "land",
+        "repo": "acme/data-pipe"
+      },
+      "expected": {
+        "effects": [
+          {
+            "id": 8,
+            "kind": "appended"
+          }
+        ],
+        "state": {
+          "ledger": [
+            {
+              "at": 10,
+              "id": 1,
+              "repo": "acme/web-app"
+            },
+            {
+              "at": 20,
+              "id": 2,
+              "repo": "acme/api-core"
+            },
+            {
+              "at": 50,
+              "id": 8,
+              "repo": "acme/data-pipe"
+            }
+          ],
+          "live": []
+        }
+      },
+      "id": "CompletedLedger-030",
+      "initial": {
+        "ledger": [
+          {
+            "at": 10,
+            "id": 1,
+            "repo": "acme/web-app"
+          },
+          {
+            "at": 20,
+            "id": 2,
+            "repo": "acme/api-core"
+          }
+        ],
+        "live": []
+      },
+      "name": "land after cancelAll appends to full ledger completed_ledger_monotonic"
+    }
+  ]
+}

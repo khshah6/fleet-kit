@@ -456,3 +456,13 @@ To change one line of an issue body, run `fleet-switchboard issue-line owner/rep
 ## acme-org repositories (spire land)
 
 When your setup text says "This repository lands with `spire land`" (the launcher adds that line for the repositories its switch names, none until a deployment sets `land_repos`, e.g. `acme-org/*`), the work ends with `spire land`, not a pull request: done = commit, after the orchestrator's GO, run it DETACHED with cw-run: `cw-run start --name land -- .spire/tool/bin/spire land`, then poll with `cw-run wait land 120` (each wait at most 240 seconds) until it prints `exited <code>`, read the tail with `cw-run tail land 50`, and report `fleet-switchboard report working "land step <where it is>"` about every 10 minutes; never one foreground `spire land` call (it is moved to a background shell and your turn ends unwoken). When `cw-run wait` prints `exited <code>`, report `landed <sha>` or the exit code and what stopped it; exit 22 = held for a person: stop and say so; to rebut a council finding, pass `--rebut 'ROLE=Pn: why'` (Pn = the principle number); list every rebuttal (finding, principle, accepted or not) in your final report; the same finding rejected twice: stop and report it to the orchestrator. There is no branch PR, PR body, explainer, plan or claims line and no in-pod reviewer subagent (the council is the review), and the builder checklist items and steps above about a pull request (draft, body, merge commit, suites named in the PR) do not apply. Without that line, every rule above stays: an explicit instruction in a brief to open a PR still wins.
+
+## Lean-first for stateful work
+
+Stateful work (a lifecycle, protocol, custody of a resource, or UI state with transitions) is Lean-first by default: its
+plan carries a `## Lean FSM` section or one `Lean exemption:` line with the reason (pure wiring, infrastructure
+configuration, one-line fixes and stateless UI, docs or refactors are exempt by default; any honest exemption is accepted).
+The Phase 0 exit gate is a Lean model with zero `sorry`, zero `admit`, zero custom `axiom` and zero warnings, plus exported,
+checked-in golden vectors; Phase 1 and later must pass a vector-parity test. Limit: Lean compiles today only in the
+repository CI job `fsm-proofs`; Floor workers cannot compile Lean. The full rule is in
+[docs/plan-template.md](../../docs/plan-template.md#lean-first-for-stateful-work-default).

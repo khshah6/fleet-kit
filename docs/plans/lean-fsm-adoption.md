@@ -25,6 +25,7 @@ Evidence is from the code and from this project's own Phase 2 findings (docs/fsm
 | 6 | PR hold / clear / merge gate (owner hold, delegated clear, required gates, merge-ready) | bin/merge_gate.py, bin/impact_hold.py, bin/delegated_clear.py (authority area) | a merge without a required gate; a clear by the wrong role | HIGH value, LOW freedom: owner-reviewed, authority area |
 | 7 | Worker / session lifecycle (launch, running, stalled, lost, retired, finished) | cloud/launcher (stall_watch, end_hook, run_record), fleetkit/switchboard/lost_worker.py, the Floor controller states | a silent stall; a lost worker never classified; a retired session still counted as active | MEDIUM: partly outside this repository (the controller), partly in the launcher |
 | (8) | Daemon / relay health | bin/host_liveness.py, bin/endpoint_liveness.py, fleetkit/floor/liveness.py | an outage that is "retried forever in silence" | MEDIUM: small, can follow #5 |
+| (9) | Cloud switchboard connection, offline queue and migration phases | specified in docs/plans/cloud-switchboard.md (## Lean FSM); not yet built | a stream gap or a double writer at cut-over | MEDIUM: after the service exists |
 
 For machine #3 the derived phases, transition table and open owner questions are in docs/plans/reminders-lifecycle.md (it finds no reminder state in `ci_queue`, which is a CI measurement module and out of scope for #3).
 

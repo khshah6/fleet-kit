@@ -111,3 +111,13 @@ Order does not matter: a coder's only extra step is `prove`. The Chief of Staff 
 A launch arms a checkpoint and an overdue wake: a cloud launch without CHECKPOINT line or flags gets the default 25m/40m.
 A builder told to run the guard set runs `tools/guard-set --run`.
 Apply an approved plan edit with `fleet-switchboard plan apply` (see plan-template).
+
+## Lean-first for stateful work
+
+Stateful work (a lifecycle, protocol, custody of a resource, or UI state with transitions) is Lean-first by default: its
+plan carries a `## Lean FSM` section or one `Lean exemption:` line with the reason (pure wiring, infrastructure
+configuration, one-line fixes and stateless UI, docs or refactors are exempt by default; any honest exemption is accepted).
+The Phase 0 exit gate is a Lean model with zero `sorry`, zero `admit`, zero custom `axiom` and zero warnings, plus exported,
+checked-in golden vectors; Phase 1 and later must pass a vector-parity test. Limit: Lean compiles today only in the
+repository CI job `fsm-proofs`; Floor workers cannot compile Lean. The full rule is in
+[docs/plan-template.md](../../docs/plan-template.md#lean-first-for-stateful-work-default).

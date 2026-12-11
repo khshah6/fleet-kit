@@ -1,0 +1,10 @@
+# Intended pins for the future image (NOT ENFORCED until the image has them):
+#   python = "3.11"
+#   rust   = a recent stable release
+#   lean   = the toolchain of fsm/lean-toolchain (via elan)
+# Do not add a [tools] table here before the image has those tools: the land
+# tool enforces mise pins against the host it runs on.
+
+[tasks.tier1]
+description = "fast tier-1 checks"
+run = 'bash tier1.sh --strict'

@@ -56,6 +56,27 @@ class TestStatusRender(unittest.TestCase):
         self.assertIn("rc=2", text)
         self.assertIn("untracked-1", text)
 
+    def test_workers_title_counts_and_never_drops_active(self):
+        act = [{"name": "act-%d" % i, "state": "running"} for i in range(40)]
+        act += [{"name": "q-%d" % i, "state": "queued"} for i in range(3)]
+        fin = [dict(done(i), name="fin-%d" % i) for i in range(30)]
+        lines = sr.workers_section(act + fin)
+        self.assertEqual(lines[0], "Active Cloud Workers (40 running, 3 queued)")
+        text = "\n".join(lines)
+        for r in act:
+            self.assertIn(r["name"] + " ", text + " ")
+        self.assertEqual(sum(1 for r in fin if r["name"] + " " in text), sr.RECENT_CAP)
+
+    def test_workers_title_labels_pending_separately(self):
+        rows = [{"name": "a", "state": "running"}, {"name": "b", "state": "queued"}, {"name": "c", "state": "pending"}]
+        self.assertEqual(sr.workers_section(rows)[0], "Active Cloud Workers (1 running, 1 queued, 1 starting)")
+
+    def test_workers_sync_max_note(self):
+        rows = lambda n: [{"name": "w-%d" % i, "state": "running"} for i in range(n)]
+        note = "(the Floor sync holds its maximum of 200 sessions"
+        self.assertIn(note, "\n".join(sr.workers_section(rows(200))))
+        self.assertNotIn(note, "\n".join(sr.workers_section(rows(199))))
+
     def test_workers_empty(self):
         self.assertEqual(sr.workers_section([]), ["Active Cloud Workers", "  none"])
 
@@ -133,7 +154,7 @@ class TestStatusRender(unittest.TestCase):
     def test_render_has_four_sections(self):
         text = sr.render_status({"agents": [caretaker("a")], "floor_rows": [done(1)], "now": 100, "mtimes": {"relay": 99, "floor-live": 99}, "decisions": {"by_tier": {"human": 1}}})
         titles = [l for l in text.splitlines() if l and not l.startswith(" ")]
-        self.assertEqual(titles, ["Caretakers", "Active Cloud Workers", "Relay & Local Health", "Decisions / Waiting"])
+        self.assertEqual(titles, ["Caretakers", "Active Cloud Workers (0 running, 0 queued)", "Relay & Local Health", "Decisions / Waiting"])
 
     def test_collect_files_reads_state_dir(self):
         import json

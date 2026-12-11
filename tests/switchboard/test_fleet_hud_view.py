@@ -24,6 +24,10 @@ LIVE = [{"name": "ct-widget", "state": "running", "repo": "acme-org/widget-servi
 
 
 class TestFleetHudView(unittest.TestCase):
+    def test_limit_is_the_floor_status_constant(self):
+        self.assertIs(fv.LIMIT, fv._sibling("floor_status", "../bin").FETCH_LIMIT)
+        self.assertEqual(fv.LIMIT, 200)
+
     def test_caretakers_and_workers_are_split(self):
         v = fv.build_view(LIVE, {}, NOW)
         self.assertEqual([c["name"] for c in v["caretakers"]], ["ct-widget"])
@@ -124,7 +128,7 @@ class TestFleetHudView(unittest.TestCase):
 
 def _get(rows=None, exc=None):
     def get(path):
-        assert path == "/v1/floor/sessions?limit=50", path
+        assert path == "/v1/floor/sessions?limit=200", path
         if exc:
             raise exc
         return {"sessions": rows}
