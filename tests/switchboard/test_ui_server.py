@@ -213,6 +213,14 @@ class TestUiPolishPage(UiWorld):
         self.assertNotRegex(page, r"\son[a-z]+=\"")   # no inline event handler attribute
         self.assertNotRegex(page, r"\sstyle=")           # no inline style attribute (the CSP would refuse it)
 
+    def test_the_page_keeps_a_settled_card_with_one_result_note_and_states_each_empty_section_once(self):   # S5, S11
+        page = self.page()
+        self.assertIn("Answered: ", page)                 # the result note a settled card shows
+        self.assertIn("doneAt", page)                     # a settled card is kept for a while after the snapshot drops it
+        self.assertIn("No local documents in the state docs directory yet", page)   # the docs message when only the repo lists documents
+        self.assertIn("No lanes are reported yet", page)
+        self.assertRegex(page, r"\.wfdur\{[^}]*white-space:nowrap")
+
     def test_the_only_write_route_is_the_answer_route(self):                                       # S12
         tree = ast.parse(Path(ui_server.__file__).read_text())
         post = next(n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "do_POST")

@@ -84,7 +84,7 @@ button.link{border:0;background:none;color:var(--accent);padding:.1rem .3rem}
 .wfrow{display:flex;align-items:center;gap:.5rem;margin:.1rem 0;width:100%;text-align:left;border:0;background:none;padding:.15rem .25rem;border-radius:4px}
 .wfrow.sel,.wfrow:hover{background:var(--info-bg)}
 .wfname{flex:0 0 min(16rem,35%);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wftrack{flex:1;position:relative;height:.9rem;min-width:0;background:var(--mute-bg);border-radius:2px}.wftrack .bar{position:absolute}
-.wfdur{flex:0 0 4.5rem;text-align:right;color:var(--dim)}
+.wfdur{flex:0 0 6.2rem;text-align:right;color:var(--dim);white-space:nowrap}
 dl.detail{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;margin:.5rem 0 0}dl.detail dt{color:var(--dim)}dl.detail dd{margin:0;overflow-wrap:anywhere}
 .panel{border:1px solid var(--line);border-radius:8px;padding:.6rem .9rem;margin-top:.6rem;background:var(--card)}
 .wfhead{display:flex;align-items:center;gap:.6rem}.wfhead h3{flex:1;margin:0;overflow-wrap:anywhere}
@@ -137,18 +137,21 @@ async function answer(id, value) {
     const r = await fetch("/api/answer", {method: "POST", headers: {"Content-Type": "application/json", "X-Fleet-Token": TOKEN},
                                           body: JSON.stringify({id: id, value: value})});
     const j = await r.json();
-    st.note = j.message || String(r.status); st.noteCls = r.ok ? "ok" : "bad"; st.busy = r.ok;
+    st.note = r.ok ? "Answered: " + (value === "allow" ? "Allow once" : "Deny") : (j.message || String(r.status)); st.noteCls = r.ok ? "ok" : "bad";
+    st.busy = r.ok || r.status === 409; if (st.busy) st.doneAt = Date.now();
   } catch (e) { st.note = "Request failed: nothing was confirmed. You can try again."; st.noteCls = "bad"; st.busy = false; }
   redraw();
 }
 function promptCard(x, now) {
   const st = prompts[x.id] || {};
+  st.x = x; prompts[x.id] = st;
   const card = el("div", undefined, "row prompt");
-  card.append(el("div", (x.title || x.id).split("\n")[0], "head"));
+  const first = (x.title || x.id).split("\n")[0], showCmd = x.command && (x.command !== x.title || x.command.length > 80 || x.command.indexOf("\n") >= 0);
+  card.append(el("div", showCmd && x.command.indexOf(first) === 0 ? "Permission request" : first, "head"));
   const meta = el("div", undefined, "meta");
   meta.append(el("span", "Agent: " + (x.agent || "unknown")), el("span", "Waiting: " + (age(x.since, now) || x.since || "unknown")), el("span", "Id: " + x.id));
   card.append(meta);
-  if (x.command && (x.command !== x.title || x.command.length > 80 || x.command.indexOf("\n") >= 0)) {
+  if (showCmd) {
     const long = x.command.length > 200 || x.command.split("\n").length > 4;
     const pre = el("pre", x.command, "cmd" + (long && !st.open ? " clamped" : ""));
     card.append(pre);
@@ -183,13 +186,15 @@ function draw(s) {
   const src = Object.entries(s.sources).map(([k, v]) => k + ": " + v).join("  ");
   $("sources").textContent = src + (s.produced_at ? "  (feed " + s.produced_at + ")" : "");
   const p = $("prompts"); p.replaceChildren();
-  $("waiting").className = "card" + (s.prompts.length ? " waiting" : "");
-  if (!s.prompts.length) p.append(el("div", "Nothing is waiting on you. A permission request from an agent shows up here with its full command, and Allow once or Deny.", "msg"));
-  for (const x of s.prompts) p.append(promptCard(x, s.now));
+  const listed = new Set(s.prompts.map((x) => x.id));
+  const kept = Object.keys(prompts).filter((id) => !listed.has(id) && prompts[id].doneAt && Date.now() - prompts[id].doneAt < 120000).map((id) => prompts[id].x);
+  $("waiting").className = "card" + (s.prompts.length || kept.length ? " waiting" : "");
+  if (!s.prompts.length && !kept.length) p.append(el("div", "Nothing is waiting on you. A permission request from an agent shows up here with its full command, and Allow once or Deny.", "msg"));
+  for (const x of s.prompts.concat(kept)) p.append(promptCard(x, s.now));
   const c = $("cards"); c.replaceChildren();
   const names = Object.keys(s.cards), total = names.reduce((n, k) => n + s.cards[k].length, 0);
   if (!total) c.append(el("div", "No lanes are reported yet. Lanes (one per working agent) appear here once the daemon publishes the cockpit feed.", "msg"));
-  for (const name of names) {
+  for (const name of total ? names : []) {
     const items = s.cards[name].slice().sort((a, b) => ORDER.indexOf(String(a.state)) - ORDER.indexOf(String(b.state)));
     c.append(el("h3", name + " (" + items.length + ")"));
     if (!items.length) c.append(el("div", "Nothing in " + name + " right now.", "msg"));
@@ -258,7 +263,7 @@ async function loadDocs() {
   const box = $("docs");
   try {
     const j = await getJson("/api/docs"); box.replaceChildren(); box.className = "";
-    if (!j.docs.length) box.append(el("div", (j.reason ? j.reason + ". " : "") + "Documents (.html, .md, .png, .css, .svg) placed in the state docs directory or the repo docs directory are listed here.", "msg"));
+    if (!j.docs.some((d) => d.root === "state")) box.append(el("div", j.docs.length ? "No local documents in the state docs directory yet. The repo's own documents are listed below." : (j.reason ? j.reason + ". " : "") + "Documents (.html, .md, .png, .css, .svg) placed in the state docs directory or the repo docs directory are listed here.", "msg"));
     const ul = el("ul", undefined, "docs");
     for (const d of j.docs) {
       const li = el("li"), a = el("a", d.path);
