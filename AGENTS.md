@@ -32,6 +32,15 @@ A test never pins an exact set or size (an argument list, environment names, set
 
 ## Lean-first for stateful work
 
+**The rule.** Policy, state machines and governance decisions are specified in Lean 4 and executed by the compiled native
+`fleet-kernel` (newline-delimited JSON-RPC over stdin/stdout). Rust and Python are a THIN UI/IO SHELL: they call the kernel,
+render, and read and write files and networks; they do NOT re-implement policy or a state fold. A hand-written port of a Lean
+machine is not allowed (a Python or Rust copy may exist ONLY as a differential-test oracle, never as the thing that decides).
+Transition: today the Python modules under `fleetkit/fsm4` and `fleetkit/fsm/tables` decide, and the Rust ports under
+`crates/fleet-command-core` exist. The kernel is being built (detail: docs/plans/lean-first-policy.md), nothing is compiled yet,
+and an existing hand-written implementation is removed only after its machine passes the 0-diff gate against the kernel AND
+the owner approves the deletion. The Lean 4 toolchain is the one pinned in `fsm/lean-toolchain`.
+
 Stateful work (a lifecycle, protocol, custody of a resource, or UI state with transitions) is Lean-first by default: its
 plan carries a `## Lean FSM` section or one `Lean exemption:` line with the reason (pure wiring, infrastructure
 configuration, one-line fixes and stateless UI, docs or refactors are exempt by default; any honest exemption is accepted).

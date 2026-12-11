@@ -291,6 +291,8 @@ Join them on the `pane` field and the mismatches fall out on their own:
 None of that requires polling, and none of it depends on an agent volunteering
 the truth about itself.
 
+**Lean-first policy.** Policy, state machines and governance decisions are specified in Lean 4 and run by the compiled `fleet-kernel`; Rust and Python stay a thin UI/IO shell. Not achieved yet: see AGENTS.md and docs/plans/lean-first-policy.md.
+
 ## Switchboard
 
 Agents tell each other things through `fleet-switchboard`, which delivers them as

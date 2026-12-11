@@ -1,0 +1,17 @@
+[package]
+name = "fleet-command-app"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+name = "fleet_command_app"
+path = "src/lib.rs"
+
+[[bin]]
+name = "fleet-command"
+path = "src/main.rs"
+
+[dependencies]
+fleet-command-core = { path = "../fleet-command-core" }
+fleet-command-views = { path = "../fleet-command-views" }

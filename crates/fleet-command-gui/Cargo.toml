@@ -1,0 +1,17 @@
+[package]
+name = "fleet-command-gui"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Detaches this crate from the root workspace.
+[workspace]
+
+[dependencies]
+gpui = "0.2"
+fleet-command-app = { path = "../fleet-command-app" }
+fleet-command-views = { path = "../fleet-command-views" }
+
+[[bin]]
+name = "fleet-command-gui"
+path = "src/main.rs"

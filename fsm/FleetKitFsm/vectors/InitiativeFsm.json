@@ -1,0 +1,6471 @@
+{
+  "module": "InitiativeFsm",
+  "vectors": [
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-001",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-002",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-003",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-004",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-005",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-006",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-007",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "SelfScheduled",
+            "kind": "wake"
+          },
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 1,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-008",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-009",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Progress",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 1
+        }
+      },
+      "id": "InitiativeFsm-010",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-011",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-012",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_active_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-013",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-014",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-015",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-016",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-017",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-018",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-019",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-020",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-021",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-022",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-023",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-024",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "matrix_repo_escalated_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-025",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-026",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-027",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-028",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-029",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-030",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-031",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-032",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-033",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-034",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-035",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-036",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_sleeping_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-037",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-038",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-039",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-040",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-041",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-042",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-043",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-044",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-045",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-046",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-047",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-048",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "matrix_repo_waiting_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-049",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-050",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-051",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-052",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-053",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-054",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-055",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "SelfScheduled",
+            "kind": "wake"
+          },
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 1,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-056",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-057",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Progress",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 1
+        }
+      },
+      "id": "InitiativeFsm-058",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-059",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-060",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_active_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-061",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-062",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-063",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-064",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-065",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-066",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-067",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-068",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-069",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-070",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-071",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-072",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "matrix_lane_escalated_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-073",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-074",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-075",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-076",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-077",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-078",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-079",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-080",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-081",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-082",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-083",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-084",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_retired_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-085",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-086",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-087",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-088",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-089",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-090",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-091",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-092",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-093",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-094",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-095",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-096",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_sleeping_PersonReplied"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-097",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_KrDone"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-098",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_KrReopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-099",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_KrBlocked"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-100",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_KrUnblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-101",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_KrAdded"
+    },
+    {
+      "action": {
+        "d": "d2",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1",
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-102",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_DepAdded"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-103",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_DepResolved"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-104",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_SelfWakeFired"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-105",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_ProgressObserved_true"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-106",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_ProgressObserved_false"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-107",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_WindowRolled"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-108",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "matrix_lane_waiting_PersonReplied"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "SelfScheduled",
+            "kind": "wake"
+          },
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 3,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-109",
+      "initial": {
+        "budget_used": 2,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "budget_exactly_exhausted_last_self_wake"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Progress",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 3,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-110",
+      "initial": {
+        "budget_used": 3,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "budget_exhausted_falls_back_to_progress"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-111",
+      "initial": {
+        "budget_used": 3,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "budget_window_roll_restores"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Progress",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 1
+        }
+      },
+      "id": "InitiativeFsm-112",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "strike_1_no_escalation"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "escalate",
+            "reason": "stalled"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-113",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 1
+      },
+      "name": "strike_2_escalates"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-114",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 1
+      },
+      "name": "progress_resets_strikes"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-115",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "last_dep_resolved_unblocks"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d2"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-116",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1",
+          "d2"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "non_last_dep_resolved_stays_waiting"
+    },
+    {
+      "action": {
+        "d": "zz",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-117",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "unknown_dep_resolved_is_noop"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-118",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "duplicate_dep_added"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {},
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-119",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {},
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "empty_kr_set_never_sleeps_repo"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {},
+          "pending": true,
+          "phase": "Active",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-120",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {},
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "empty_kr_set_never_retires_lane"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-121",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {},
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "empty_kr_set_kr_done_repo_sleeps"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-122",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {},
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "empty_kr_set_kr_done_lane_retires"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-123",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "same_krs_lane_retires"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-124",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "same_krs_repo_sleeps"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-125",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "lane_retires_despite_deps"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-126",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "lane",
+        "strikes": 2
+      },
+      "name": "lane_retires_when_escalated"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-127",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "repo_sleeps_when_escalated"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "blocked_human"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-128",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "repo_all_blocked_sleeps"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "blocked_human"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-129",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "lane_all_blocked_sleeps"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "blocked_human"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-130",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "lane_done_and_blocked_sleeps"
+    },
+    {
+      "action": {
+        "k": "zz",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-131",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "blocked_unknown_kr_ignored"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-132",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "blocked_done_kr_ignored"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-133",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "unblocked_open_kr_ignored"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-134",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "kr_added_existing_unchanged"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-135",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "done",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Retired",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "retired_absorbs_kr_reopened"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-136",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "person_reply_with_deps_waits"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-137",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "escalated_self_wake_silent"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": false
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Escalated",
+          "role": "repo",
+          "strikes": 2
+        }
+      },
+      "id": "InitiativeFsm-138",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Escalated",
+        "role": "repo",
+        "strikes": 2
+      },
+      "name": "escalated_progress_does_not_reescalate"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-139",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Waiting",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "waiting_self_wake_silent"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-140",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "active_dep_added_waits"
+    },
+    {
+      "action": {
+        "k": "zz",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-141",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": true,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "kr_reopened_unknown_kr_is_ignored"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          },
+          {
+            "kind": "schedule_self_wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "open"
+          },
+          "pending": true,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-142",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "open",
+          "k2": "open"
+        },
+        "pending": false,
+        "phase": "Active",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "active_without_pending_gets_a_wake"
+    },
+    {
+      "action": {
+        "k": "k2",
+        "kind": "KrReopened"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-143",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_kr_reopened"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-144",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_kr_unblocked"
+    },
+    {
+      "action": {
+        "k": "k3",
+        "kind": "KrAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done",
+            "k3": "open"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-145",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_kr_added"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrUnblocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "open",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-146",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_kr_unblocked_with_deps_waits"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-147",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_kr_done_still_none_open_stays"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrBlocked"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "sleep",
+            "timer_seconds": 0,
+            "until": null
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-148",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_kr_blocked_still_none_open_stays"
+    },
+    {
+      "action": {
+        "k": "k1",
+        "kind": "KrDone"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "retire"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "done",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Retired",
+          "role": "lane",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-149",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "lane",
+        "strikes": 0
+      },
+      "name": "sleep_lane_all_done_retires"
+    },
+    {
+      "action": {
+        "d": "d9",
+        "kind": "DepAdded"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d9"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Waiting",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-150",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_dep_added"
+    },
+    {
+      "action": {
+        "d": "d1",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-151",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_dep_resolved_to_active"
+    },
+    {
+      "action": {
+        "d": "zz",
+        "kind": "DepResolved"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [
+            "d1"
+          ],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-152",
+      "initial": {
+        "budget_used": 0,
+        "deps": [
+          "d1"
+        ],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_dep_resolved_unknown_stays"
+    },
+    {
+      "action": {
+        "kind": "PersonReplied"
+      },
+      "expected": {
+        "effects": [
+          {
+            "channel": "Targeted",
+            "kind": "wake"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Active",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-153",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_wake_person_replied"
+    },
+    {
+      "action": {
+        "kind": "SelfWakeFired"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-154",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_self_wake_no_timer"
+    },
+    {
+      "action": {
+        "kind": "ProgressObserved",
+        "progress": true
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-155",
+      "initial": {
+        "budget_used": 0,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_progress_no_timer"
+    },
+    {
+      "action": {
+        "kind": "WindowRolled"
+      },
+      "expected": {
+        "effects": [
+          {
+            "kind": "noop"
+          }
+        ],
+        "state": {
+          "budget_used": 0,
+          "deps": [],
+          "krs": {
+            "k1": "blocked_human",
+            "k2": "done"
+          },
+          "pending": false,
+          "phase": "Sleeping",
+          "role": "repo",
+          "strikes": 0
+        }
+      },
+      "id": "InitiativeFsm-156",
+      "initial": {
+        "budget_used": 3,
+        "deps": [],
+        "krs": {
+          "k1": "blocked_human",
+          "k2": "done"
+        },
+        "pending": false,
+        "phase": "Sleeping",
+        "role": "repo",
+        "strikes": 0
+      },
+      "name": "sleep_window_roll_resets_budget"
+    }
+  ]
+}

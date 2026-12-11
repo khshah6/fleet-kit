@@ -1,5 +1,7 @@
 # Lean 4 FSM adoption plan for fleet-kit (planning only; nothing is landed by this document)
 
+> Superseded in part (2025-01): `fleetkit/fsm4 stays the source of truth` is the TODAY state; see docs/plans/lean-first-policy.md.
+
 Status: APPROVED DIRECTION (owner decision below); task list is the plan of record. Scope: planning and architecture. No runtime module is modified, no `_legacy_*` fallback is touched, no machine other than the owner's own is touched. Public-clean: generic names only.
 
 ## 0. Owner decisions (recorded)
