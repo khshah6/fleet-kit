@@ -6,6 +6,8 @@
 * Live updates are Server-Sent Events: one snapshot at connect and one per change; at most `STREAMS_MAX` streams.
 * ONE write route, `POST /api/answer`: allow or deny of an open permission request of the owner's tier, checked against a fresh read, delivered by the
   existing `decisions answer` command (a human click is the owner's own decision; the command audits it before and after, with `via: ui`). Allow means once.
+* Phase 2, all GET and read-only: `/api/traces` and `/api/trace?ask=owner/repo#N` wrap the two shared trace readers (`fleetkit.trace.reader`; this file never parses
+  a trace file) with the fleet's scrub, and `/docs/<path>` is the safe local docs viewer of `ui_docs.py` (durable docs directory under the state directory, then the repo's `docs/`).
 * No outside call, no credential, no external URL: the page is one inline asset drawn with textContent.
 
 Python 3.9 standard library only.
@@ -17,10 +19,12 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 import cloud_worker  # noqa: E402  (the shared bounded reader of a state file)
+import ui_docs  # noqa: E402
 import ui_view  # noqa: E402
 
 BIND = "127.0.0.1"
@@ -42,11 +46,14 @@ PAGE = """<!doctype html>
 <style nonce="@@NONCE@@">
 body{font:14px system-ui,sans-serif;margin:1.5rem;max-width:60rem}h2{margin-top:1.5rem}
 .row{border:1px solid #888;border-radius:6px;padding:.5rem .75rem;margin:.4rem 0;display:flex;gap:.75rem;align-items:center}
+.bar{background:#58a;height:.9rem;min-width:2px;border-radius:2px}.bar.open{background:#a85}.bar.stall{background:#b44}.wfrow{display:flex;align-items:center;gap:.5rem;margin:.1rem 0}.wfname{width:16rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.wftrack{flex:1;position:relative;height:.9rem}.wftrack .bar{position:absolute}
 .row span.t{flex:1}button{padding:.3rem .8rem;cursor:pointer}.bad{color:#b00}.dim{color:#666}
 </style></head><body>
 <h1>Fleet</h1><div id="sources" class="dim">connecting...</div>
 <h2>Waiting on you</h2><div id="prompts"></div>
 <h2>Live fleet status</h2><div id="cards"></div>
+<h2>Traces</h2><div id="traces" class="dim">loading...</div><div id="wf"></div>
+<h2>Docs</h2><div class="dim">Local documents are served under <code>/docs/&lt;path&gt;</code> (a durable docs directory in the state directory, then the repo's <code>docs/</code>).</div>
 <script nonce="@@NONCE@@">
 const TOKEN = "@@TOKEN@@";
 const $ = (id) => document.getElementById(id);
@@ -81,11 +88,64 @@ function draw(s) {
     for (const it of items) c.append(el("div", Object.values(it).filter((v) => v !== "").join("  \\u00b7  "), "row"));
   }
 }
+async function getJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(String(r.status)); return r.json(); }
+function drawWaterfall(ask, spans) {
+  const w = $("wf"); w.replaceChildren(); w.append(el("h3", ask));
+  if (!spans.length) { w.append(el("div", "No readable spans.", "dim")); return; }
+  const t0 = Math.min(...spans.map((s) => s.start)), t1 = Math.max(...spans.map((s) => s.end)), total = Math.max(t1 - t0, 0.001);
+  for (const s of spans) {
+    const row = el("div", undefined, "wfrow"), track = el("div", undefined, "wftrack");
+    const bar = el("div", undefined, "bar" + (s.open ? " open" : "") + (s.kind.indexOf("blocked") === 0 || s.kind.indexOf("wait") === 0 ? " stall" : ""));
+    bar.style.left = ((s.start - t0) / total * 100) + "%"; bar.style.width = (s.seconds / total * 100) + "%";
+    bar.title = s.kind + " " + s.seconds.toFixed(1) + "s";
+    track.append(bar);
+    row.append(el("span", s.name || s.kind, "wfname"), track, el("span", s.seconds.toFixed(1) + "s", "dim"));
+    w.append(row);
+  }
+}
+async function loadTraces() {
+  const box = $("traces");
+  try {
+    const j = await getJson("/api/traces"); box.replaceChildren();
+    if (!j.traces.length) box.append(el("div", "No traces yet.", "dim"));
+    for (const t of j.traces) {
+      const row = el("div", undefined, "row"), b = el("button", "Waterfall");
+      b.onclick = async () => { try { const d = await getJson("/api/trace?ask=" + encodeURIComponent(t.ask)); drawWaterfall(d.ask, d.spans); } catch (e) { box.append(el("div", "trace unreadable", "bad")); } };
+      row.append(el("span", t.ask, "t"), el("span", t.duration.toFixed(0) + "s, " + t.stalls.count + " stalls (" + t.stalls.seconds.toFixed(0) + "s)", "dim"), b);
+      box.append(row);
+    }
+  } catch (e) { box.textContent = "traces unreadable"; box.className = "bad"; }
+}
+loadTraces();
 const es = new EventSource("/events");
 es.onmessage = (m) => draw(JSON.parse(m.data));
 es.onerror = () => { $("sources").textContent = "disconnected: reload to retry"; };
 </script></body></html>
 """
+
+
+def deep_scrub(scrub):
+    """A scrub of a string or a mapping (what the trace readers hand to their `scrub`) from the Cockpit's string scrub `scrub(text, limit)`."""
+    def one(value):
+        if isinstance(value, str):
+            return scrub(value, ui_view.TEXT_MAX)
+        if isinstance(value, dict):
+            return {str(k): one(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [one(v) for v in value]
+        return value
+    return one
+
+
+def load_trace_reader():
+    """`fleetkit.trace.reader`, the ONE reader of the trace files; ImportError (with the cause) when fleetkit/ is not next to bin/."""
+    top = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+    if not os.path.isdir(os.path.join(top, "fleetkit")):
+        raise ImportError("fleetkit/ is missing next to bin/ (looked in %s): the traces need it" % top)
+    if top not in sys.path:
+        sys.path.append(top)
+    from fleetkit.trace import reader
+    return reader
 
 
 class Sources:
@@ -160,7 +220,11 @@ def run_answer_command(entry, ident, value, env=None):
 class Server:
     """The listening server and what the handlers share: the token, the sources, the answer lock and the stream count."""
 
-    def __init__(self, state_dir, scrub, answer, port=DEFAULT_PORT, tick=TICK_SECONDS, clock=time.time):
+    def __init__(self, state_dir, scrub, answer, port=DEFAULT_PORT, tick=TICK_SECONDS, clock=time.time, trace_scrub=None, repo_docs=None, trace_reader=None):
+        self.traces_dir = os.path.join(state_dir, "traces")
+        self.docs_roots = [r for r in (os.path.join(state_dir, "docs"), repo_docs) if r]
+        self.trace_scrub = trace_scrub or deep_scrub(scrub)
+        self.trace_reader = trace_reader
         self.sources = Sources(state_dir, scrub, clock)
         self.answer, self.tick = answer, tick
         self.token = secrets.token_urlsafe(32)
@@ -171,6 +235,20 @@ class Server:
         self.httpd.daemon_threads = True
         self.port = self.httpd.server_address[1]
         self.sources.refresh(force=True)
+
+    def traces(self, ask=None):
+        """(status, document) of the Traces data: the list, or the waterfall data of one ask. The readers never raise; a missing reader is 503."""
+        try:
+            reader = self.trace_reader or load_trace_reader()
+        except ImportError as err:
+            return 503, {"message": "traces are unavailable: %s" % err}
+        if ask is None:
+            return 200, {"traces": ui_view.shape_traces(reader.list_traces(self.traces_dir, self.trace_scrub), self.trace_scrub_text)}
+        return 200, {"ask": ask, "spans": ui_view.shape_spans(reader.load_trace(self.traces_dir, ask, self.trace_scrub), self.trace_scrub_text)}
+
+    def trace_scrub_text(self, value, limit):
+        text = self.trace_scrub(value)
+        return text[:limit] if isinstance(text, str) else ""
 
     def poll_loop(self):
         while not self.stop.wait(self.tick):
@@ -223,7 +301,7 @@ def make_handler(server):
         def _send(self, status, body, ctype="application/json", extra=None):
             raw = body if isinstance(body, bytes) else body.encode("utf-8")
             self.send_response(status)
-            self.send_header("Content-Type", ctype + "; charset=utf-8")
+            self.send_header("Content-Type", ctype if "charset" in ctype or not ctype.startswith(("text/", "application/json")) else ctype + "; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             for k, v in dict(HEADERS, **(extra or {})).items():
                 self.send_header(k, v)
@@ -242,7 +320,8 @@ def make_handler(server):
         def do_GET(self):
             if not self._host_ok():
                 return
-            path = self.path.split("?", 1)[0]
+            url = urllib.parse.urlsplit(self.path)
+            path = url.path
             if path == "/":
                 nonce = secrets.token_urlsafe(16)
                 page = PAGE.replace("@@NONCE@@", nonce).replace("@@TOKEN@@", server.token)
@@ -252,8 +331,31 @@ def make_handler(server):
                 self._send(200, json.dumps(server.sources.snapshot))
             elif path == "/events":
                 self._events()
+            elif path in ("/api/traces", "/api/trace"):
+                self._traces(path, url.query)
+            elif path.startswith("/docs/"):
+                self._doc(path[len("/docs/"):])
             else:
                 self._json(404, "not found")
+
+        def _traces(self, path, query):
+            try:
+                ask = ui_view.parse_ask(urllib.parse.parse_qs(query, keep_blank_values=True)) if path == "/api/trace" else None
+                if path == "/api/traces" and query:
+                    raise ui_view.Refusal(400, "no query here")
+            except ui_view.Refusal as refusal:
+                self._json(refusal.status, refusal.reason)
+                return
+            status, doc = server.traces(ask)
+            self._send(status, json.dumps(doc))
+
+        def _doc(self, raw):
+            try:
+                ctype, data = ui_docs.read_doc(server.docs_roots, raw)
+            except ui_docs.NotServed as refused:
+                self._json(refused.status, refused.reason)
+                return
+            self._send(200, data, ctype, {"Content-Security-Policy": ui_docs.CSP})
 
         def _events(self):
             if not server.streams.acquire(blocking=False):
@@ -314,11 +416,12 @@ def make_handler(server):
     return Handler
 
 
-def serve(state_dir, scrub, entry, port=DEFAULT_PORT, open_browser=False, out=sys.stdout, err=sys.stderr):
+def serve(state_dir, scrub, entry, port=DEFAULT_PORT, open_browser=False, out=sys.stdout, err=sys.stderr, trace_scrub=None, repo_docs=None):
     """Run until SIGINT or SIGTERM. Exit code: 0 a clean stop, 1 when the port cannot be bound (one line, no fallback to another port or address)."""
     import signal
     try:
-        server = Server(state_dir, scrub, lambda ident, value: run_answer_command(entry, ident, value), port)
+        server = Server(state_dir, scrub, lambda ident, value: run_answer_command(entry, ident, value), port,
+                        trace_scrub=trace_scrub, repo_docs=repo_docs)
     except OSError as exc:
         err.write("fleet-switchboard: ui: cannot listen on %s:%d (%s): is another ui running? Use --port\n" % (BIND, port, exc.strerror or exc))
         return 1

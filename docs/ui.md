@@ -16,6 +16,18 @@ Open the address it prints (default `http://127.0.0.1:8765/`). Stop it with Ctrl
   your click is your own decision), and the audit line carries `via: ui`.
 - Questions, issues, batches and other tiers are refused. A second click on a settled prompt answers 409.
 
+## Traces and docs (phase 2, read-only)
+
+- **Traces.** `GET /api/traces` lists the asks and `GET /api/trace?ask=owner/repo%23N` returns the spans of one ask; the page draws a waterfall from them
+  (no outside library). Both wrap `fleetkit.trace.reader` (`list_traces`, `load_trace`) over `<state>/traces` with the fleet's trace scrub, and the
+  strings are scrubbed again and cut to a length. The server never parses a trace file itself; the reader skips corrupt lines, refuses links and is bounded.
+  The `ask` is exactly one `owner/repo#N`; anything else is 400.
+- **Docs.** `GET /docs/<path>` serves a local document from `<state>/docs/` first and the repository's `docs/` second (a name missing in the first is looked
+  up in the second; a refusal never falls through). The path is decoded once; an empty segment, `.`, `..`, a backslash, a control character or an absolute
+  path is 403; a link anywhere on the path, a directory, a pipe or any non-regular file is 403; a file over 2 MiB is 403; only `.html .md .png .css .svg`
+  are served, anything else is 404. Each document carries `nosniff` and a CSP with `sandbox` and `default-src 'none'`: it cannot run a script or load an outside address.
+- No new write route: a POST anywhere but `/api/answer` is 404.
+
 ## Protections
 
 | Threat | Protection |
@@ -37,3 +49,22 @@ Open the address it prints (default `http://127.0.0.1:8765/`). Stop it with Ctrl
 | `decisions.json`, `cockpit.json` | `TestUiLive.test_an_unreadable_source...` | read with `open()` and follow links |
 | The answer command (`decisions answer`) | `TestUiAnswerCommand`, `TestUiAnswer.test_a_failed_delivery...`, `TestAnswerARequest` (`via: ui`) | return success on a non-zero exit |
 | The bind address | `TestUiBind` | bind `0.0.0.0` |
+| `/api/trace` query `ask` | `TestUiTraces.test_no_trace_is_an_empty_answer_and_a_bad_ask_is_refused`, `TestUiPhase2Scope` | loosen `ASK_RE` to accept `..` |
+| Trace files (via `fleetkit.trace.reader`) | `TestUiTraces` (corrupt line skipped, a link not read, scrub applied) | call `open()` on a `.jsonl` here instead of the reader |
+| `/docs/<path>` | `TestUiDocs.test_every_path_trick...`, `test_a_file_over_the_cap...`, `test_a_link_in_the_repo_docs...` | join the path to the root without the per-part link check |
+| Docs response headers | `TestUiDocs.test_a_doc_of_each_root...` | drop the CSP header |
+
+### Adversarial checklist, for the new routes
+
+1. Failing branches: a missing reader is 503 with the cause; an unreadable trace or doc is an empty answer, 403 or 404, never a 500 or a partial body.
+2. Stop: nothing new holds a resource across requests (each read opens, reads and closes).
+3. Loops: the readers are bounded in files, bytes and 2 seconds; a doc read stops at the size cap; no retry.
+4. Replay: both routes are idempotent reads.
+5. Missing input: no traces directory is an empty list; no docs directory is a 404.
+6. Secrets: the trace scrub runs inside the reader and again on the way out; the token is never in these routes.
+7. Credentialed calls: none.
+8. Untrusted parse: ask by regex, docs path by the rules above; no trace JSON parsed here.
+9. Scope: GET only; every other method 405 or 404; no write route added.
+10. Not touched: the daemon, the answer route, `decisions.json` and `cockpit.json`.
+11. Live evidence: see the pull request.
+12. Not done: no search, no docs index page, no Markdown rendering (served as plain text).

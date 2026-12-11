@@ -13,6 +13,7 @@ Python 3.9 standard library only.
 """
 import hmac
 import json
+import re
 
 BODY_MAX = 4096                  # bytes of a write request body
 ANSWER_VALUES = ("allow", "deny")   # the only two values of the write route: exact equality
@@ -20,6 +21,10 @@ ANSWER_KEYS = ("id", "value")
 ID_MAX = 128
 TEXT_MAX = 200
 ITEMS_MAX = 50
+ASK_RE = re.compile(r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}/[A-Za-z0-9_-][A-Za-z0-9._-]{0,99}#[0-9]{1,9}$")   # `owner/repo#N`: the only spelling a trace route takes
+SPANS_MAX = 1000
+TRACES_MAX = 200
+SPAN_KEYS = ("span_id", "parent_span_id", "kind", "status")
 HOSTS = ("127.0.0.1", "localhost")   # the names a request may use for this server, with its port
 
 
@@ -118,3 +123,52 @@ def shape_snapshot(decisions_doc, decisions_status, cockpit_doc, cockpit_status,
     return {"now": now, "sources": {"decisions": decisions_status, "cockpit": cockpit_status},
             "produced_at": _text((cockpit_doc or {}).get("produced_at") if isinstance(cockpit_doc, dict) else "", scrub, 40),
             "prompts": prompts[:ITEMS_MAX], "cards": {str(name)[:40]: _items(card, scrub) for name, card in list(cards.items())[:10]}}
+
+
+def parse_ask(query):
+    """The ask (`owner/repo#N`) of a trace request's parsed query (a dict of lists), or Refusal(400): exactly one `ask`, in the one spelling."""
+    values = query.get("ask") if isinstance(query, dict) and set(query) == {"ask"} else None
+    if not isinstance(values, list) or len(values) != 1 or not isinstance(values[0], str) or not ASK_RE.match(values[0]):
+        raise Refusal(400, "ask is one owner/repo#N")
+    return values[0]
+
+
+def _num(value):
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
+
+
+def _plain(value, scrub, depth=0):
+    """A scrubbed, bounded copy of an attribute value: strings, numbers, booleans, and short lists or mappings of those."""
+    if isinstance(value, str):
+        return _text(value, scrub)
+    if isinstance(value, (bool, int, float)) or value is None:
+        return value
+    if depth < 2 and isinstance(value, dict):
+        return {str(k)[:40]: _plain(v, scrub, depth + 1) for k, v in list(value.items())[:20]}
+    if depth < 2 and isinstance(value, list):
+        return [_plain(v, scrub, depth + 1) for v in value[:20]]
+    return ""
+
+
+def shape_traces(rows, scrub):
+    """The Traces list from `list_traces` rows: a bounded list of {ask, start, duration, stalls}."""
+    out = []
+    for row in (rows if isinstance(rows, list) else [])[:TRACES_MAX]:
+        if isinstance(row, dict) and isinstance(row.get("ask"), str):
+            stalls = row.get("stalls") if isinstance(row.get("stalls"), dict) else {}
+            out.append({"ask": _text(row["ask"], scrub, 120), "start": _num(row.get("start")), "duration": _num(row.get("duration")),
+                        "stalls": {"count": _num(stalls.get("count")), "seconds": _num(stalls.get("seconds"))}})
+    return out
+
+
+def shape_spans(spans, scrub):
+    """The waterfall data of one ask from `load_trace` spans: a bounded list of the keys the page draws, every string scrubbed again."""
+    out = []
+    for span in (spans if isinstance(spans, list) else [])[:SPANS_MAX]:
+        if isinstance(span, dict):
+            item = {k: _text(span.get(k), scrub, 80) for k in SPAN_KEYS}
+            item.update(name=_text(span.get("name"), scrub, 120), start=_num(span.get("start")), end=_num(span.get("end")),
+                        seconds=_num(span.get("seconds")), open=span.get("open") is True,
+                        attributes=_plain(span.get("attributes"), scrub) if isinstance(span.get("attributes"), dict) else {})
+            out.append(item)
+    return out
