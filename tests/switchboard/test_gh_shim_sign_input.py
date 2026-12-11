@@ -6,8 +6,13 @@ import ast
 import json
 import os
 import re
+import shutil
 import stat
+import subprocess
+import sys
+import tempfile
 import unittest
+from pathlib import Path
 
 from test_gh_shim_sign import (API_EXAMPLES, MARK, OLD_EXAMPLE, REPO, SHIM_DIR, Rig, forms_without_an_example as old_forms_without_an_example, pairs)
 
@@ -757,7 +762,7 @@ def _effect_battery(rig, bad, want):
 def load_parser(source):
     """The shim's GraphQL tokenizer and reader (gql_tokens .. graphql_verdict), executed alone."""
     start, stop = source.index("class GqlError"), source.index("def api_refuse_unknown")
-    space = {"re": re, "GRAPHQL_BODY_MUTATIONS": names_dict(source), "MUTATION_ALLOW": frozenset({"mergePullRequest"})}
+    space = {"re": re, "GRAPHQL_BODY_MUTATIONS": names_dict(source), "MUTATION_ALLOW": frozenset(names_in(source, "MUTATION_ALLOW"))}
     exec(source[start:stop], space)
     return space
 
@@ -857,7 +862,10 @@ class TestGhShimEffectRule(unittest.TestCase):
         self.assertIsNone(space["graphql_verdict"]('mutation M($i: ID!) { mergePullRequest(input: {pullRequestId: $i}) { clientMutationId } }'))
         self.assertIn("deleteRepository", space["graphql_verdict"]("mutation { deleteRepository(input: {}) { x } }"))
         self.assertIn("addComment", space["graphql_verdict"]("mutation { mergePullRequest(input: {}) { x } addComment(input: {}) { x } }"))
-        self.assertEqual(re.findall(r"^MUTATION_ALLOW = frozenset\(\{[^}]*\}\)", self.source, re.M), ['MUTATION_ALLOW = frozenset({"mergePullRequest"})'])
+        self.assertEqual(len(re.findall(r"^MUTATION_ALLOW = frozenset\(", self.source, re.M)), 1)
+        self.assertTrue({"mergePullRequest", "resolveReviewThread", "unresolveReviewThread"} <= set(names_in(self.source, "MUTATION_ALLOW")))
+        for body_mutation in names_in(self.source, "GRAPHQL_BODY_MUTATIONS"):   # a body-carrying mutation never joins the allow list
+            self.assertNotIn(body_mutation, names_in(self.source, "MUTATION_ALLOW"))
         done, calls = self.rig.run("api", "graphql", "-f", "query=mutation{mergePullRequest(input:{pullRequestId:\"x\"}){clientMutationId}}")
         self.assertEqual(len(calls), 1, done.stderr)
         for query in ("mutation{deleteRepository(input:{}){x}}", "subscription{a}", "query{a} query{b}", "fragment F on U {a} query{...F}"):
@@ -2296,3 +2304,263 @@ class TestGhShimMethodFlagBeforeApi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+OWN, EXTRA, FOREIGN = "acme-org/widget-api", "acme-org/infra-docs", "other-org/secret"
+FAKE_THREAD_GH = """#!/usr/bin/env python3
+import json, os, sys
+argv = sys.argv[1:]
+files = {}
+for a in argv:
+    for p in (a, a.split("=@", 1)[-1], a[8:] if a.startswith("--input=") else a):
+        if os.path.isfile(p):
+            files[p] = open(p).read()
+if argv[:2] == ["auth", "token"]:
+    print("tok-" + argv[3])
+    sys.exit(0)
+probe = any(a.startswith("query=query($id: ID!)") for a in argv)
+with open(os.environ["FAKE_GH_LOG"], "a") as out:
+    out.write(json.dumps({"argv": argv, "files": files, "probe": probe, "token": os.environ.get("GH_TOKEN")}) + "\\n")
+if probe:
+    tid = [a[3:] for a in argv if a.startswith("id=")][0]
+    answers = json.load(open(os.environ["FAKE_GH_NODES"]))
+    answer = answers.get(tid, {"rc": 1, "out": ""})
+    sys.stdout.write(answer["out"])
+    sys.exit(answer["rc"])
+print("gh ran")
+"""
+FAKE_THREAD_SB = """#!/bin/sh
+if [ "$1" = whoami ] && [ "$2" = --json ]; then echo '%s'; exit 0; fi
+[ "$1" = whoami ] && echo api && exit 0
+exit 2
+"""
+
+
+def node_answer(typename, repo):
+    node = {"__typename": typename}
+    if repo is not None:
+        node["pullRequest"] = {"repository": {"nameWithOwner": repo}}
+    return {"rc": 0, "out": json.dumps({"data": {"node": node}})}
+
+
+THREAD_NODES = {"T_own": node_answer("PullRequestReviewThread", OWN), "T_extra": node_answer("PullRequestReviewThread", EXTRA),
+                "T_foreign": node_answer("PullRequestReviewThread", FOREIGN), "T_issue": node_answer("Issue", None),
+                "T_null": {"rc": 0, "out": json.dumps({"data": {"node": None}})}, "T_error": {"rc": 1, "out": ""},
+                "T_junk": {"rc": 0, "out": "not json"}, "T_other_case": node_answer("PullRequestReviewThread", OWN.upper())}
+THREADS_QUERY = ("query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { "
+                 "reviewThreads(first: 50, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { id isResolved isOutdated path line "
+                 "comments(first: 5) { nodes { id databaseId body author { login } createdAt } } } } } } }")
+
+
+def resolve_text(name, tid):
+    return "mutation { %s(input: {threadId: \"%s\"}) { thread { id isResolved } } }" % (name, tid)
+
+
+class TestGhShimReviewThreads(unittest.TestCase):
+    """Ask #16: review threads of the worker's OWN repository, for a worker with and without a read-only extra repository. The real shim runs as a process in
+    front of a fake gh (which logs every call and answers the thread lookup from a table) and a fake switchboard."""
+
+    def setUp(self):
+        self.home = Path(tempfile.mkdtemp(prefix="gh-threads-"))
+        self.addCleanup(shutil.rmtree, str(self.home), True)
+        self.bin = self.home / "bin"
+        self.bin.mkdir()
+        (self.bin / "gh").write_text(FAKE_THREAD_GH)
+        (self.bin / "gh").chmod(0o755)
+        (self.home / "nodes.json").write_text(json.dumps(THREAD_NODES))
+        self.log = self.home / "calls.jsonl"
+        self.tmp = self.home / "tmp"
+        self.tmp.mkdir()
+
+    def run_shim(self, *args, read_repo=EXTRA, stdin=None, nodes=None):
+        ident = {"name": "api", "repo": OWN, "own": True}
+        if read_repo:
+            ident["read_repo"] = read_repo
+        (self.home / "sb").write_text(FAKE_THREAD_SB % json.dumps(ident))
+        (self.home / "sb").chmod(0o755)
+        if nodes is not None:
+            (self.home / "nodes.json").write_text(json.dumps(nodes))
+        (self.home / "xdg" / "fleet-switchboard").mkdir(parents=True, exist_ok=True)
+        (self.home / "xdg" / "fleet-switchboard" / "config.json").write_text(json.dumps({"gh_users": {OWN: "own-account", EXTRA: "extra-account"}}))
+        env = {"PATH": "%s:%s:/usr/bin:/bin" % (SHIM_DIR, self.bin), "HOME": str(self.home), "TMPDIR": str(self.tmp), "XDG_CONFIG_HOME": str(self.home / "xdg"),
+               "FLEET_SWITCHBOARD_BIN": str(self.home / "sb"), "FLEET_REAL_GH": str(self.bin / "gh"), "FAKE_GH_LOG": str(self.log),
+               "FAKE_GH_NODES": str(self.home / "nodes.json"), "FLEET_SHIM_LOOKUP_SECONDS": "10"}
+        if self.log.exists():
+            self.log.unlink()
+        done = subprocess.run([sys.executable, str(SHIM_DIR / "gh"), *args], input=stdin, stdin=subprocess.DEVNULL if stdin is None else None,
+                              capture_output=True, text=True, env=env, timeout=60)
+        calls = [json.loads(line) for line in self.log.read_text().splitlines()] if self.log.exists() else []
+        return done, calls
+
+    def graphql(self, query, *more, **kw):
+        return self.run_shim("api", "graphql", "-f", "query=" + query, *more, **kw)
+
+    def threads(self, repo=OWN, **kw):
+        owner, name = repo.split("/")
+        return self.graphql(THREADS_QUERY, "-f", "owner=" + owner, "-f", "name=" + name, "-F", "number=7", **kw)
+
+    def sent(self, calls):
+        """The calls that are not the shim's own thread lookup."""
+        return [c for c in calls if not c["probe"]]
+
+    def assertRefused(self, done, calls, label=""):
+        self.assertEqual(done.returncode, 1, (label, done.stderr))
+        self.assertTrue(gh_err(done).startswith("gh: refused:"), (label, done.stderr))
+        self.assertEqual(self.sent(calls), [], label)
+
+    def test_s1_without_a_read_repository_both_thread_mutations_reach_gh(self):
+        for name in ("resolveReviewThread", "unresolveReviewThread"):
+            with self.subTest(name=name):
+                done, calls = self.graphql(resolve_text(name, "T_extra"), read_repo=None)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(len(calls), 1, calls)   # no thread lookup for a worker without a read-only repository
+                self.assertFalse(calls[0]["probe"])
+
+    def test_s2_a_read_repository_worker_reads_review_threads_of_its_own_repository(self):
+        done, calls = self.threads()
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        literal = THREADS_QUERY.replace("$owner", '"acme-org"').replace("$name", '"widget-api"').replace("($owner: String!, $name: String!, ", "(")
+        literal = "query($number: Int!, $endCursor: String)" + literal[literal.index(" {"):]
+        done, calls = self.graphql(literal, "-F", "number=7", "--paginate")
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        body = self.home / "request.json"
+        body.write_text(json.dumps({"query": THREADS_QUERY, "variables": {"owner": "acme-org", "name": "widget-api", "number": 7}}))
+        done, calls = self.run_shim("api", "graphql", "--input", str(body))
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        done, calls = self.run_shim("api", "graphql", "--input", "-", stdin=body.read_text())
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        done, calls = self.threads(OWN.upper())   # the shared matcher reads a spelling in another case as the same repository
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        done, calls = self.threads(read_repo=None)
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+
+    def test_s3_a_read_repository_worker_resolves_and_unresolves_its_own_threads_after_the_lookup(self):
+        for name in ("resolveReviewThread", "unresolveReviewThread"):
+            with self.subTest(name=name):
+                done, calls = self.graphql(resolve_text(name, "T_own"))
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual([c["probe"] for c in calls], [True, False])   # the ownership check, then the mutation
+                self.assertIn(name, " ".join(calls[1]["argv"]))
+        done, calls = self.graphql("mutation($t: ID!) { resolveReviewThread(input: {threadId: $t}) { thread { id } } }", "-f", "t=T_own")
+        self.assertEqual((done.returncode, [c["probe"] for c in calls]), (0, [True, False]), done.stderr)
+        body = self.home / "request.json"
+        body.write_text(json.dumps({"query": "mutation($i: ResolveReviewThreadInput!) { resolveReviewThread(input: $i) { thread { id } } }", "variables": {"i": {"threadId": "T_own"}}}))
+        done, calls = self.run_shim("api", "graphql", "--input", str(body))
+        self.assertEqual((done.returncode, [c["probe"] for c in calls]), (0, [True, False]), done.stderr)
+        two = "mutation { a: resolveReviewThread(input: {threadId: \"T_own\"}) { thread { id } } b: unresolveReviewThread(input: {threadId: \"T_own\"}) { thread { id } } }"
+        done, calls = self.graphql(two)
+        self.assertEqual((done.returncode, [c["probe"] for c in calls]), (0, [True, False]), "one lookup per distinct thread: " + done.stderr)
+
+    def test_s4_a_thread_that_is_not_confirmed_to_be_in_the_own_repository_is_never_resolved(self):
+        cases = {"the read-only extra repository": "T_extra", "a foreign repository": "T_foreign", "a node that is not a thread": "T_issue", "no such node": "T_null",
+                 "a lookup that failed": "T_error", "a lookup that is not JSON": "T_junk", "a thread nobody listed": "T_unknown", "a repository that only looks alike": "T_other_case"}
+        for label, tid in cases.items():
+            for name in ("resolveReviewThread", "unresolveReviewThread"):
+                with self.subTest(case=label, name=name):
+                    nodes = dict(THREAD_NODES, T_other_case=node_answer("PullRequestReviewThread", "acme-org/widget-api-fork"))
+                    done, calls = self.graphql(resolve_text(name, tid), nodes=nodes)
+                    self.assertRefused(done, calls, label)
+        for label, text in {"no thread id": "mutation { resolveReviewThread(input: {}) { thread { id } } }", "no input": "mutation { resolveReviewThread { thread { id } } }",
+                            "a thread id that is a number": "mutation { resolveReviewThread(input: {threadId: 5}) { thread { id } } }",
+                            "an extra input key": 'mutation { resolveReviewThread(input: {threadId: "T_own", clientMutationId: "x"}) { thread { id } } }',
+                            "an unset variable": "mutation($t: ID!) { resolveReviewThread(input: {threadId: $t}) { thread { id } } }",
+                            "one own and one extra thread": 'mutation { a: resolveReviewThread(input: {threadId: "T_own"}) { thread { id } } b: resolveReviewThread(input: {threadId: "T_extra"}) { thread { id } } }'}.items():
+            with self.subTest(case=label):
+                done, calls = self.graphql(text)
+                self.assertRefused(done, calls, label)
+
+    def test_s4_the_thread_lookup_runs_as_the_own_account_and_a_marker_does_not_skip_it(self):
+        done, calls = self.graphql(resolve_text("resolveReviewThread", "T_extra"))
+        self.assertRefused(done, calls)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0]["probe"])
+
+    def test_s5_a_read_repository_worker_may_not_read_anything_but_own_review_threads(self):
+        two_roots = "query { a: repository(owner: \"acme-org\", name: \"widget-api\") { nameWithOwner } b: repository(owner: \"other-org\", name: \"secret\") { nameWithOwner } }"
+        own = 'repository(owner: "acme-org", name: "widget-api")'
+        cases = {"a foreign repository": lambda: self.threads(FOREIGN), "the extra repository": lambda: self.threads(EXTRA),
+                 "two repositories": lambda: self.graphql(two_roots), "viewer": lambda: self.graphql("query { viewer { login } }"),
+                 "search": lambda: self.graphql('query { search(query: "x", type: REPOSITORY, first: 1) { repositoryCount } }'),
+                 "node": lambda: self.graphql('query { node(id: "T_extra") { id } }'),
+                 "a second root beside the own repository": lambda: self.graphql("query { %s { nameWithOwner } viewer { login } }" % own),
+                 "a fragment": lambda: self.graphql("fragment F on Repository { id } query { %s { ...F } }" % own),
+                 "an inline fragment": lambda: self.graphql("query { %s { ... on Repository { id } } }" % own),
+                 "two operations": lambda: self.graphql("query A { %s { nameWithOwner } } query B { viewer { login } }" % own),
+                 "text that cannot be read": lambda: self.graphql("query { %s { " % own),
+                 "a directive": lambda: self.graphql("query { %s @include(if: true) { nameWithOwner } }" % own),
+                 "a subscription": lambda: self.graphql("subscription { a }"),
+                 "a field outside the review threads": lambda: self.graphql("query { %s { issues(first: 1) { nodes { title } } } }" % own),
+                 "a pull request field outside the review threads": lambda: self.graphql("query { %s { pullRequest(number: 1) { commits(first: 1) { totalCount } } } }" % own),
+                 "a field that leaves the repository": lambda: self.graphql("query { %s { pullRequest(number: 1) { reviewThreads(first: 1) { nodes { comments(first: 1) { nodes { pullRequest { repository { id } } } } } } } } }" % own),
+                 "an extra repository argument": lambda: self.graphql('query { repository(owner: "acme-org", name: "widget-api", followRenames: true) { nameWithOwner } }'),
+                 "owner and name that are not given": lambda: self.graphql("query($o: String!, $n: String!) { repository(owner: $o, name: $n) { nameWithOwner } }"),
+                 "a number as the name": lambda: self.graphql("query($o: String!, $n: String!) { repository(owner: $o, name: $n) { nameWithOwner } }", "-f", "o=acme-org", "-F", "n=123"),
+                 "a variable given twice": lambda: self.graphql("query($o: String!, $n: String!) { repository(owner: $o, name: $n) { nameWithOwner } }", "-f", "o=other-org", "-f", "o=acme-org", "-f", "n=widget-api"),
+                 "a name that is the own repository plus a path": lambda: self.graphql('query { repository(owner: "acme-org/widget-api", name: "x") { nameWithOwner } }'),
+                 "a block string name": lambda: self.graphql('query { repository(owner: """acme-org""", name: """widget-api""") { nameWithOwner } }'),
+                 "a query in the url": lambda: self.run_shim("api", "graphql?x=1", "-f", "query=" + THREADS_QUERY),
+                 "another spelling of the endpoint": lambda: self.run_shim("api", "/graphql", "-f", "query=query { viewer { login } }"),
+                 "another host": lambda: self.graphql("query { viewer { login } }", "--hostname", "example.com"),
+                 "a header": lambda: self.graphql(THREADS_QUERY, "-H", "X-Github-Next-Global-ID: 1"),
+                 "fields beside --input": lambda: self.run_shim("api", "graphql", "--input", "-", "-f", "x=1", stdin='{"query": "query { viewer { login } }"}'),
+                 "an --input that is not an object": lambda: self.run_shim("api", "graphql", "--input", "-", stdin="[1]"),
+                 "no query": lambda: self.run_shim("api", "graphql", "-f", "owner=acme-org")}
+        for label, call in cases.items():
+            with self.subTest(case=label):
+                done, calls = call()
+                self.assertRefused(done, calls, label)
+
+    def test_s5_a_worker_without_a_read_repository_keeps_the_old_graphql_rules(self):
+        done, calls = self.graphql("query { viewer { login } }", read_repo=None)
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        done, calls = self.graphql("query { a } query { b }", read_repo=None)
+        self.assertRefused(done, calls)
+
+    def test_s6_body_mutations_and_unlisted_mutations_are_refused_alone_and_paired_with_a_thread_mutation(self):
+        thread = 'resolveReviewThread(input: {threadId: "T_own"}) { thread { id } }'
+        for read_repo in (EXTRA, None):
+            for name in names_in((SHIM_DIR / "gh").read_text(), "GRAPHQL_BODY_MUTATIONS") + ["deleteRepository", "mergePullRequest"]:
+                alone = "mutation { %s(input: {}) { clientMutationId } }" % name
+                for label, text in (("alone", alone), ("after", "mutation { %s %s(input: {}) { x } }" % (thread, name)), ("before", "mutation { %s(input: {}) { x } %s }" % (name, thread))):
+                    if name == "mergePullRequest" and read_repo is None:
+                        continue   # the one mutation of the old list that passes for a worker without a read-only repository (alone or beside a thread mutation)
+                    with self.subTest(name=name, form=label, read_repo=read_repo):
+                        done, calls = self.graphql(text, read_repo=read_repo)
+                        self.assertRefused(done, calls, name)
+                        if name != "mergePullRequest":
+                            self.assertIn(name, done.stderr)
+
+    def test_u3_the_files_a_read_repository_worker_names_are_snapshotted_before_they_are_read(self):
+        path = self.home / "q.gql"
+        path.write_text(THREADS_QUERY)
+        done, calls = self.run_shim("api", "graphql", "-F", "query=@" + str(path), "-f", "owner=acme-org", "-f", "name=widget-api", "-F", "number=7")
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        passed = [p for p in calls[0]["files"] if p != str(path)]
+        self.assertTrue(passed and str(path) not in " ".join(calls[0]["argv"]), "the real gh got a copy, not the file on disk: %s" % calls[0]["argv"])
+        self.assertEqual(calls[0]["files"][passed[0]], THREADS_QUERY)
+        self.assertEqual(list(self.tmp.glob("fleet-gh-*")), [], "every snapshot is removed when the call ends")
+        done, calls = self.run_shim("api", "graphql", "-F", "query=@-", "-f", "owner=acme-org", "-f", "name=widget-api", "-F", "number=7", stdin=THREADS_QUERY)
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        done, calls = self.run_shim("api", "graphql", "-F", "query=@-", "--input", "-", stdin=THREADS_QUERY)
+        self.assertRefused(done, calls)   # standard input can be read once
+        path.write_text("query { viewer { login } }")
+        done, calls = self.run_shim("api", "graphql", "-F", "query=@" + str(path))
+        self.assertRefused(done, calls)
+        self.assertEqual(list(self.tmp.glob("fleet-gh-*")), [])
+
+    def test_u3_a_worker_without_a_read_repository_is_not_snapshotted_by_the_new_step(self):
+        path = self.home / "q.gql"
+        path.write_text("query { viewer { login } }")
+        done, calls = self.run_shim("api", "graphql", "-F", "query=@" + str(path), read_repo=None)
+        self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+
+    def test_u1_the_old_read_repository_rules_are_unchanged(self):
+        for args in (("issue", "view", "5", "-R", EXTRA), ("api", "repos/%s/issues/5" % EXTRA), ("issue", "view", "5")):
+            with self.subTest(args=args):
+                done, calls = self.run_shim(*args)
+                self.assertEqual((done.returncode, len(calls)), (0, 1), done.stderr)
+        for args in (("issue", "comment", "5", "-R", EXTRA, "--body", "x"), ("api", "-X", "POST", "repos/%s/issues" % EXTRA), ("issue", "view", "5", "-R", FOREIGN),
+                     ("api", "repos/%s/issues" % FOREIGN), ("search", "repos", "x"), ("api", "search/repositories")):
+            with self.subTest(args=args):
+                done, calls = self.run_shim(*args)
+                self.assertRefused(done, calls)

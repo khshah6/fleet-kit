@@ -10828,6 +10828,7 @@ TestGhShimDeepBodiesAndInputForms = importlib.import_module("test_gh_shim_sign_i
 TestGhShimBodyFieldBesideInput = importlib.import_module("test_gh_shim_sign_input").TestGhShimBodyFieldBesideInput
 TestGhShimBracketBodyKeys = importlib.import_module("test_gh_shim_sign_input").TestGhShimBracketBodyKeys
 TestGhShimAllowlist = importlib.import_module("test_gh_shim_sign_input").TestGhShimAllowlist
+TestGhShimReviewThreads = importlib.import_module("test_gh_shim_sign_input").TestGhShimReviewThreads
 TestGhShimBodyFieldKeyIsExact = importlib.import_module("test_gh_shim_sign_input").TestGhShimBodyFieldKeyIsExact
 TestGhShimMethodFlagBeforeApi = importlib.import_module("test_gh_shim_sign_input").TestGhShimMethodFlagBeforeApi
 _ghb = importlib.import_module("test_gh_shim_body"); TestGhBodyGuard, TestGhBodyRefusalIsPure, TestGhBodyMutants = _ghb.TestGhBodyGuard, _ghb.TestGhBodyRefusalIsPure, _ghb.TestGhBodyMutants; _ghh = importlib.import_module("test_gh_shim_hook"); TestGhShimHookDelete, TestGhShimHookControls = _ghh.TestGhShimHookDelete, _ghh.TestGhShimHookControls; _ghu = importlib.import_module("test_gh_shim_unlink"); TestGhShimUnlink, TestGhShimUnlinkControls = _ghu.TestGhShimUnlink, _ghu.TestGhShimUnlinkControls   # #1751, #2397, #2475
@@ -13673,7 +13674,7 @@ NOT_ISOLATED_BY_BASE = {
     "TestCiStateDecision", "TestClaimLegacy", "TestCloudSendState", "TestDaemonSummary", "TestDiskGuardPrune", "TestEpicBatch",
     "TestEpicRecord", "TestEpicRecordMove", "TestEpicRecordPlacement", "TestFactSourcesRegistered", "TestFirstPushMutants", "TestFirstPushNotice",
     "TestFirstPushWiring", "TestGhHoldIsAView", "TestGhShimAllowlist", "TestGhShimArgvParser", "TestGhShimBodyFieldBesideInput", "TestGhShimBodyFieldKeyIsExact",
-    "TestGhShimBracketBodyKeys", "TestGhShimDeepBodiesAndInputForms", "TestGhShimEffectRule", "TestGhShimEncodedQueryAndLabelDelete", "TestGhShimMethodFlagBeforeApi", "TestGhShimMutationRoots",
+    "TestGhShimBracketBodyKeys", "TestGhShimDeepBodiesAndInputForms", "TestGhShimEffectRule", "TestGhShimEncodedQueryAndLabelDelete", "TestGhShimMethodFlagBeforeApi", "TestGhShimMutationRoots", "TestGhShimReviewThreads",
     "TestGhShimNestedAndQueryBodies", "TestGhShimRawPath", "TestGhShimRound5", "TestGhShimSignInput", "TestHeaderDate", "TestHeaderDateCallSites",
     "TestHeaderInfiniteTime", "TestImpactHoldByEntry", "TestMergeDrops", "TestMergeDropsStep", "TestNewTestChecksDocs", "TestNewTestChecksFiles",
     "TestNewTestChecksInCloudPreflight", "TestNewTestChecksInPreflightPr", "TestNewTestChecksMutants", "TestNewTestChecksRules", "TestOperatorHoldDocs", "TestPassRecheckMutants",
