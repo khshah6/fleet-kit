@@ -1607,6 +1607,40 @@ class TestInstall(InstallCase):
         self.assertEqual(json.loads((self.profile / "opencode.json").read_text()),
                          {"model": "m", "provider": {"p": 1}, "skills": {"paths": ["/mine"]}})
 
+    def chat_endpoint(self, model="gemini-4-neon"):
+        body = json.loads((self.profile / "opencode.json").read_text())
+        return body["provider"]["github-copilot"]["models"][model]["options"].get("endpoint")
+
+    def test_install_sets_the_chat_endpoint_for_a_chat_only_copilot_model(self):
+        self.full()
+        self.assertEqual(self.chat_endpoint(), "chat")
+
+    def test_install_keeps_an_endpoint_the_user_already_chose(self):
+        (self.profile).mkdir(parents=True, exist_ok=True)
+        (self.profile / "opencode.json").write_text(json.dumps(
+            {"provider": {"github-copilot": {"models": {"gemini-4-neon": {"options": {"endpoint": "responses", "x": 1}}}}}}))
+        self.full()
+        self.assertEqual(self.chat_endpoint(), "responses")
+        again = json.loads((self.profile / "opencode.json").read_text())
+        self.assertEqual(again["provider"]["github-copilot"]["models"]["gemini-4-neon"]["options"]["x"], 1)
+
+    def test_uninstall_removes_the_chat_endpoint_it_added_and_keeps_the_users(self):
+        self.full()
+        self.install("--uninstall")
+        self.assertFalse((self.profile / "opencode.json").exists())
+        self.full()
+        body = json.loads((self.profile / "opencode.json").read_text())
+        body["provider"]["other"] = {"k": 1}
+        (self.profile / "opencode.json").write_text(json.dumps(body))
+        self.install("--uninstall")
+        self.assertEqual(json.loads((self.profile / "opencode.json").read_text())["provider"], {"other": {"k": 1}})
+        self.full()
+        body = json.loads((self.profile / "opencode.json").read_text())
+        body["provider"]["github-copilot"]["models"]["gemini-4-neon"]["options"]["endpoint"] = "custom"
+        (self.profile / "opencode.json").write_text(json.dumps(body))
+        self.install("--uninstall")
+        self.assertEqual(self.chat_endpoint(), "custom")
+
     def test_the_users_config_keys_keep_their_values_and_their_order(self):
         mine = '{\n  "poll_seconds": 7,\n  "herdr": "herdr",\n  "jev": {"model": "mine/model"},\n  "github_repos": ["acme/api"]\n}\n'
         self.write_config(mine)
