@@ -382,7 +382,8 @@
         "bin/switchboard/land.py",
         "bin/switchboard/land_gate.py",
         "bin/switchboard/caretaker.py",
-        "bin/switchboard/fsm4_shadow_hook.py"
+        "bin/switchboard/fsm4_shadow_hook.py",
+        "bin/switchboard/ui_cmd.py"
       ],
       "daemon_file": "bin/fleet-switchboard",
       "module_roots": {
@@ -872,6 +873,8 @@
         "bin/switchboard/caretaker.py": [
         ],
         "bin/switchboard/fsm4_shadow_hook.py": [
+        ],
+        "bin/switchboard/ui_cmd.py": [
         ]
       },
       "registrar_allow": {

@@ -1,0 +1,4 @@
+{
+ "command": "ui",
+ "help": "usage: fleet-switchboard ui [-h] [--port PORT] [--open] options: -h, --help show this help message and exit --port PORT The port to listen on (default 8765) --open Open the page in the default browser"
+}
