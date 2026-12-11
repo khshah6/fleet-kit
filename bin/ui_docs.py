@@ -152,8 +152,7 @@ def list_docs(roots, clock=time.monotonic):
             rel = prefix + [name]
             try:
                 if entry.is_symlink():
-                    if _listable_name(name):
-                        hidden.add("/".join(rel))
+                    hidden.add("/".join(rel))   # a linked file or directory hides its name: `read_doc` refuses it in every root
                     continue
                 if entry.is_dir(follow_symlinks=False):
                     if depth < LIST_DEPTH_MAX and name not in (".", "..") and "\\" not in name and not any(ord(c) < 32 or ord(c) == 127 for c in name):
@@ -168,7 +167,7 @@ def list_docs(roots, clock=time.monotonic):
                 if not entry.is_file(follow_symlinks=False):
                     hidden.add(key)
                     continue
-                if key in seen or key in hidden:
+                if key in seen or any("/".join(rel[:i]) in hidden for i in range(1, len(rel) + 1)):
                     continue
                 size = entry.stat(follow_symlinks=False).st_size
             except OSError:

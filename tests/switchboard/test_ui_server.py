@@ -213,6 +213,7 @@ class TestUiPolishPage(UiWorld):
         self.assertNotRegex(page, r"\son[a-z]+=\"")   # no inline event handler attribute
         self.assertNotRegex(page, r"\sstyle=")           # no inline style attribute (the CSP would refuse it)
 
+    # Source-presence checks only: the repo runs no JavaScript, so the browser behaviour is measured by a tester's headless run, not here.
     def test_the_page_keeps_a_settled_card_with_one_result_note_and_states_each_empty_section_once(self):   # S5, S11
         page = self.page()
         self.assertIn("Answered: ", page)                 # the result note a settled card shows
@@ -260,6 +261,15 @@ class TestUiCommand(Base):
         self.assertEqual(seen, ["echo ok", "TOKEN=secret-value", "ls"])
         self.assertEqual(ui_view.shape_command("a\nTOKEN=secret-value", lambda t, n: t.replace("secret-value", "[removed]"))[0], "a\nTOKEN=[removed]")
         self.assertEqual(got["command"].count("\n"), 2)
+
+    def test_the_line_bound_crlf_blank_lines_and_a_shortening_scrub(self):                         # S4
+        many, cut = ui_view.shape_command("\n".join(["x"] * (ui_view.COMMAND_LINES_MAX + 20)), scrub)
+        self.assertIs(cut, True)
+        self.assertLessEqual(many.count("\n") + 1, ui_view.COMMAND_LINES_MAX)
+        text, cut = ui_view.shape_command("a\r\n\nb", scrub)
+        self.assertEqual((text, cut), ("a\n\nb", False))
+        text, cut = ui_view.shape_command("x" * 50, lambda t, n: t[:10])   # a scrub that returns less than it was given
+        self.assertEqual(text, "x" * 10)
 
     def test_a_prompt_without_a_command_field_shows_its_title_as_the_command_and_odd_types_are_empty(self):
         self.assertEqual(self.shape(None)["command"], "bash")

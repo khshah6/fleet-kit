@@ -381,8 +381,8 @@ class Server:
 
     def __init__(self, state_dir, scrub, answer, port=DEFAULT_PORT, tick=TICK_SECONDS, clock=time.time, trace_scrub=None, repo_docs=None, trace_reader=None):
         self.traces_dir = os.path.join(state_dir, "traces")
-        self.docs_roots = [r for r in (os.path.join(state_dir, "docs"), repo_docs) if r]
         self.docs_labelled = [(label, r) for label, r in (("state", os.path.join(state_dir, "docs")), ("repo", repo_docs)) if r]
+        self.docs_roots = [r for _, r in self.docs_labelled]
         self.trace_scrub = trace_scrub or deep_scrub(scrub)
         self.trace_reader = trace_reader
         self.sources = Sources(state_dir, scrub, clock)

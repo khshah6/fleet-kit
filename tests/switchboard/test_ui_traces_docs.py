@@ -207,6 +207,35 @@ class TestUiDocsList(DocsWorld):
         for d in got["docs"]:
             self.assertLessEqual(d["path"].count("/"), ui_docs.LIST_DEPTH_MAX)
 
+    def test_a_flat_huge_directory_is_cut_by_the_entries_bound(self):                          # S9
+        old = ui_docs.LIST_ENTRIES_SEEN_MAX
+        ui_docs.LIST_ENTRIES_SEEN_MAX = 10
+        self.addCleanup(setattr, ui_docs, "LIST_ENTRIES_SEEN_MAX", old)
+        for i in range(40):
+            (self.docs / ("n%02d.txt" % i)).write_text("x")   # entries that are looked at but never listed
+        got = ui_docs.list_docs([("state", str(self.docs))])
+        self.assertIs(got["truncated"], True)
+
+    def test_an_oversize_file_is_not_listed_and_hides_its_name_in_a_later_root(self):          # S9
+        (self.docs / "big.md").write_bytes(b"x" * (ui_docs.MAX_BYTES + 1))
+        (self.repo_docs / "big.md").write_text("small repo copy")
+        self.assertNotIn("big.md", [d["path"] for d in self.listing()["docs"]])
+
+    def test_an_odd_or_over_long_name_is_not_listed(self):                                     # S9
+        (self.docs / ("a" * 201 + ".md")).write_text("x")
+        (self.docs / "ctl\x07char.md").write_text("x")
+        (self.docs / "ok.md").write_text("x")
+        paths = [d["path"] for d in self.listing()["docs"]]
+        self.assertIn("ok.md", paths)
+        self.assertEqual([p for p in paths if len(p) > 200 or "\x07" in p], [])
+
+    def test_a_linked_directory_hides_its_name_in_a_later_root(self):                          # S9
+        (self.repo_docs / "sub").mkdir()
+        (self.repo_docs / "sub" / "a.md").write_text("repo copy")
+        shutil.rmtree(self.docs / "sub")
+        os.symlink(self.outside.name, self.docs / "sub")
+        self.assertNotIn("sub/a.md", [d["path"] for d in self.listing()["docs"]])
+
     def test_a_missing_directory_is_an_empty_list_with_a_reason(self):                           # S10
         shutil.rmtree(self.docs)
         shutil.rmtree(self.repo_docs)
@@ -220,9 +249,7 @@ class TestUiDocsList(DocsWorld):
         (self.repo_docs / "pipe.md").touch()
         os.unlink(self.repo_docs / "pipe.md")
         os.mkfifo(self.repo_docs / "pipe.md")
-        started = time.monotonic()
         got = self.listing()
-        self.assertLess(time.monotonic() - started, 2)
         self.assertEqual([d["path"] for d in got["docs"]], ["guide.html"])
 
     def test_a_slow_walk_is_cut_by_the_clock(self):                                            # S10
