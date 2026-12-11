@@ -45,9 +45,16 @@ class TestPublicNamesGuard(unittest.TestCase):
     def test_builtin_namespace_patterns_refused(self):
         with mock.patch.dict(os.environ, {"FLEET_PRIVATE_NAMES": "unrelated-term\n"}):
             for bad in ("cw-floor-" + "kata", "cw-floor-" + "kata-operator-binding", "jan" + "us-infra/repo"):
-                for repo in ("acme/api", "acme/" + bad):
-                    with self.assertRaises(self.sb.IntentError):
+                for repo in ("acme/api", "acme-org/public-kit"):
+                    with self.assertRaises(self.sb.IntentError) as ctx:
                         self.write(repo, bad)
+                    self.assertIn("term #1004", str(ctx.exception))
+                    with self.assertRaises(self.sb.IntentError):
+                        self.write(repo, [bad + ":parked", {"label": bad}])
+                self.assertEqual(self.write(bad, bad), "ok")
+                self.assertEqual(self.write("acme/" + bad, bad), "ok")
+                with self.assertRaises(self.sb.IntentError):
+                    self.write("acme/" + bad, "12345678-1234-1234-1234-123456789abc")
             self.assertEqual(self.write("acme/api", "spire-floor"), "ok")
             with self.assertRaises(self.sb.IntentError):
                 self.write("acme/api", "cw-floor-" + "kata:parked")
