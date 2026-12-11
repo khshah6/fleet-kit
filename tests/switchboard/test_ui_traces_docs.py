@@ -7,8 +7,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "bin"))
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from support.core import Base  # noqa: E402
 from test_ui_server import UiWorld, scrub  # noqa: E402
 import ui_docs  # noqa: E402
 import ui_server  # noqa: E402
@@ -138,7 +139,7 @@ class TestUiDocs(DocsWorld):
         self.assertEqual(self.request("GET", "/docs/link.html")[0], 403)
 
 
-class TestUiPhase2Scope(unittest.TestCase):
+class TestUiPhase2Scope(Base):
     def test_the_new_routes_are_reads_and_the_source_parses_no_trace_file(self):
         import ast
         text = (Path(ui_server.__file__)).read_text()
