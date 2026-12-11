@@ -23989,6 +23989,10 @@ done
 if [ "${pane_env}" != "1" ]; then
   unset HERDR_ENV HERDR_PANE_ID HERDR_SOCKET_PATH HERDR_TAB_ID HERDR_WORKSPACE_ID
 fi
+if [ -z "${{COUNCIL_MODEL_KEY:-}}" ] && [ -f "$PROFILE/config/fleet-switchboard/jev.key" ]; then
+  COUNCIL_MODEL_KEY=$(tr -d '\r\n' < "$PROFILE/config/fleet-switchboard/jev.key" 2>/dev/null)
+  [ -n "$COUNCIL_MODEL_KEY" ] && export COUNCIL_MODEL_KEY COUNCIL_MODEL_URL="${{COUNCIL_MODEL_URL:-https://openrouter.ai/api/v1}}"
+fi
 exec {v2} "$@"
 """
 
