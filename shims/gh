@@ -928,7 +928,7 @@ def named_repos(args):
     return found, bad
 
 
-def read_scope(args, lookup, write):
+def read_scope(args, lookup, write, gh=None):
     """The guard for a worker launched with `--read-repo` (#618): None (not such a worker, or nothing to say: the command runs as it always did),
     ("refuse", one line) or ("read", the extra repository). A SHIM guard, not a GitHub guard.
 
@@ -952,8 +952,11 @@ def read_scope(args, lookup, write):
         matcher = load_matcher()
         if matcher is None or matcher.normal_repo(extra) != extra:
             return ("refuse", "gh: the fleet shim cannot read its repository matcher, so it refuses commands for a worker with a read-only repository")
-        found, bad = named_repos(args)
         own = matcher.normal_repo(ident.get("repo")) if ident.get("own") and ident.get("repo") else None
+        if graphql_endpoint(args):   # the ONE graphql shapes a read-repo worker may send: own-repo PR review threads (read, resolve, unresolve); nothing else
+            why = graphql_scope(args, own, matcher, gh, lookup)
+            return ("refuse", "gh: refused: " + _clean_reason(why, 300)) if why else None
+        found, bad = named_repos(args)
         kinds = set()
         for raw in found:
             if raw == extra:
@@ -1824,7 +1827,7 @@ def graphql_call(args):
 # ---- #1696 round 4: DECIDE BY EFFECT. A `gh api` request with no body that uses GET passes on any path; a body or any other method passes only on an
 # allow-listed REST path (signed where it is a comment or review shape); graphql passes only when a real parser reads ONE operation of type query (or a
 # mutation whose every root field is on MUTATION_ALLOW). Everything the parser does not fully understand is refused.
-MUTATION_ALLOW = frozenset({"mergePullRequest"})   # the only mutation root field that passes: it cannot carry a comment or review body (U3)
+MUTATION_ALLOW = frozenset({"mergePullRequest", "resolveReviewThread", "unresolveReviewThread"})   # the only mutation root fields that pass: none can carry a comment or review body (U3); a --read-repo worker passes only the two thread ones, on its own repository (graphql_scope)
 SIGNED_API_MORE = (("review-events", r"pulls/[0-9]+/reviews/[0-9]+/events"),)   # a review body written by POST .../reviews/ID/events: signed like the others
 API_ENDPOINT_RE = re.compile(r"^/?repos/[^/?#]+/[^/?#]+/(?:%s)/?(?:\?.*)?$" % "|".join(p for _label, p in SIGNED_API + SIGNED_API_MORE))
 REST_SIGNED_METHODS = {label: ("POST", "PATCH", "DELETE") for label, _p in SIGNED_API + SIGNED_API_MORE}   # every signed shape: the old tests use POST, PATCH and DELETE on all of them
@@ -1907,7 +1910,7 @@ def gql_tokens(text):
                     break
                 else:
                     j += 1
-            out.append(("str", ""))
+            out.append(("str", text[i:j + 1]))   # the raw literal with its quotes (a block string keeps ""): only gql_document reads it
             i = j + 1
         else:
             m = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?").match(text, i)
@@ -2049,6 +2052,364 @@ def graphql_verdict(text):
 def api_refuse_unknown(method, shown):
     raise Refused("a gh api %s with a body or a method other than GET is refused on %s: it is not on the REST_WRITES / SIGNED_API allow-list in shims/gh; "
                   "add its path and method there to allow it" % (method, shown))
+
+
+# ---- ask #16: a worker with a read-only extra repository (--read-repo) may still read the review threads of a pull request in its OWN repository and resolve
+# or unresolve them. Fail closed: one parsed operation, the repository named by value (never trusted from a name), every thread id looked up first.
+THREAD_MUTATIONS = frozenset({"resolveReviewThread", "unresolveReviewThread"})
+THREAD_REPO_FIELDS = frozenset({"pullRequest", "nameWithOwner"})
+THREAD_PR_FIELDS = frozenset({"reviewThreads", "id", "number", "url", "title", "state"})
+THREAD_FIELDS = frozenset({   # every field name that may appear anywhere under reviewThreads: none reaches another repository, a user's data or a setting
+    "nodes", "edges", "node", "cursor", "pageInfo", "hasNextPage", "hasPreviousPage", "startCursor", "endCursor", "totalCount", "id", "databaseId", "isResolved",
+    "isOutdated", "isCollapsed", "path", "line", "startLine", "originalLine", "originalStartLine", "diffSide", "startDiffSide", "subjectType", "resolvedBy",
+    "viewerCanResolve", "viewerCanUnresolve", "viewerCanReply", "comments", "body", "bodyText", "url", "createdAt", "updatedAt", "author", "login", "diffHunk",
+    "outdated", "state", "replyTo", "position", "originalPosition", "isMinimized", "minimizedReason", "__typename"})
+THREAD_ALLOWED_FLAGS = frozenset({"field", "raw-field", "input", "paginate", "slurp", "jq", "silent"})
+THREAD_NODE_QUERY = "query($id: ID!) { node(id: $id) { __typename ... on PullRequestReviewThread { pullRequest { repository { nameWithOwner } } } } }"
+THREAD_ID_RE = re.compile(r"^[A-Za-z0-9_=+/-]{1,200}$")
+STDIN_SNAPSHOT_BYTES = 4 * 1024 * 1024
+
+
+def gql_document(text):
+    """The syntax tree of ONE operation: {"op", "vars": {name: has default}, "roots": [field]}; a field is {"name" (the real field, not the alias), "args":
+    {name: value}, "sel": [fields] or None}; a value is ("var", name), ("str", raw literal), ("num"|"name", text), ("list", [..]) or ("obj", {..}). It reads
+    exactly what gql_operation reads and refuses the same documents (GqlError); a repeated argument, object key or variable is refused as well."""
+    toks = gql_tokens(text)
+    pos = [0]
+
+    def peek():
+        return toks[pos[0]] if pos[0] < len(toks) else (None, None)
+
+    def take(kind=None, value=None):
+        tok = peek()
+        if tok[0] is None or (kind and tok[0] != kind) or (value and tok[1] != value):
+            raise GqlError("unexpected %s" % (tok[1] if tok[0] else "end of text"))
+        pos[0] += 1
+        return tok
+
+    def value():
+        kind, val = peek()
+        if (kind, val) == ("p", "$"):
+            take()
+            return ("var", take("name")[1])
+        if kind in ("str", "num", "name"):
+            take()
+            return (kind, val)
+        if (kind, val) == ("p", "["):
+            take()
+            items = []
+            while peek() != ("p", "]"):
+                items.append(value())
+            take()
+            return ("list", items)
+        if (kind, val) == ("p", "{"):
+            take()
+            fields = {}
+            while peek() != ("p", "}"):
+                key = take("name")[1]
+                take("p", ":")
+                if key in fields:
+                    raise GqlError("a repeated object key")
+                fields[key] = value()
+            take()
+            return ("obj", fields)
+        raise GqlError("unexpected %s" % (val if kind else "end of text"))
+
+    def typ():
+        if peek() == ("p", "["):
+            take()
+            typ()
+            take("p", "]")
+        else:
+            take("name")
+        if peek() == ("p", "!"):
+            take()
+
+    def selection_set():
+        fields = []
+        take("p", "{")
+        if peek() == ("p", "}"):
+            raise GqlError("empty selection set")
+        while peek() != ("p", "}"):
+            name = take("name")[1]
+            if peek() == ("p", ":"):
+                take()
+                name = take("name")[1]
+            field = {"name": name, "args": {}, "sel": None}
+            if peek() == ("p", "("):
+                take()
+                if peek() == ("p", ")"):
+                    raise GqlError("empty arguments")
+                while peek() != ("p", ")"):
+                    key = take("name")[1]
+                    take("p", ":")
+                    if key in field["args"]:
+                        raise GqlError("a repeated argument")
+                    field["args"][key] = value()
+                take()
+            if peek() == ("p", "{"):
+                field["sel"] = selection_set()
+            fields.append(field)
+        take()
+        return fields
+
+    kind, word = peek()
+    variables = {}
+    if (kind, word) == ("p", "{"):
+        op = "query"
+    elif kind == "name" and word in ("query", "mutation", "subscription"):
+        take()
+        op = str(word)
+        if peek()[0] == "name":
+            take()
+        if peek() == ("p", "("):
+            take()
+            if peek() == ("p", ")"):
+                raise GqlError("empty variable definitions")
+            while peek() != ("p", ")"):
+                take("p", "$")
+                var = take("name")[1]
+                take("p", ":")
+                typ()
+                has_default = False
+                if peek() == ("p", "="):
+                    take()
+                    value()
+                    has_default = True
+                if var in variables:
+                    raise GqlError("a repeated variable")
+                variables[var] = has_default
+            take()
+    elif kind is None:
+        raise GqlError("empty document")
+    else:
+        raise GqlError("unsupported %s" % word)
+    roots = selection_set()
+    if peek()[0] is not None:
+        raise GqlError("more than one operation or text after the operation")
+    return {"op": op, "vars": variables, "roots": roots}
+
+
+def graphql_endpoint(args):
+    """True when the call is `gh api` on a graphql endpoint, by any spelling (the request text then decides)."""
+    try:
+        if command_words(args)[:1] != ["api"]:
+            return False
+        return "graphql" in api_parse(args[api_start(args):])[0]
+    except Exception:
+        return False
+
+
+def snapshot_file(path, temps):
+    """The bytes of a named file, read once, as a private temp copy (graphql_temp_copy: a regular file only)."""
+    return graphql_temp_copy(path, temps)
+
+
+def snapshot_stdin(temps):
+    """Standard input read ONCE (bounded) into a private temp copy."""
+    try:
+        raw = sys.stdin.buffer.read(STDIN_SNAPSHOT_BYTES + 1)
+    except (OSError, ValueError, AttributeError):
+        raise Unsignable("standard input cannot be read")
+    if len(raw) > STDIN_SNAPSHOT_BYTES:
+        raise Unsignable("standard input is too long to be checked")
+    handle, temp = tempfile.mkstemp(prefix="fleet-gh-", suffix=".gql")
+    temps.append(temp)
+    with os.fdopen(handle, "wb") as out:
+        out.write(raw)
+    return temp
+
+
+def scope_snapshot(args, lookup, temps):
+    """For a worker with a read-only extra repository: every file or standard input a `gh api` call reads (`-F name=@file`, `--input FILE`, `-` for standard
+    input) is copied ONCE to a private temp file and the argv names the copy, BEFORE read_scope reads anything. What read_scope checked is then what the real gh
+    runs: the file on disk cannot be swapped between the two. Any other call, and any other worker, is returned as it was. Raises Unsignable."""
+    try:
+        if "read_repo" not in lookup.identity() or command_words(args)[:1] != ["api"]:
+            return args
+        at = api_start(args)
+        parsed = parse_api_argv(args[at:])
+    except Exception:
+        return args   # read_scope refuses an argv it cannot read
+    new, used_stdin = list(args), [False]
+
+    def copy_of(value):
+        if value == "-":
+            if used_stdin[0]:
+                raise Unsignable("standard input is named twice")
+            used_stdin[0] = True
+            return snapshot_stdin(temps)
+        return snapshot_file(value, temps)
+
+    for index, name, inline, text in parsed.fields:
+        key, eq, value = text.partition("=")
+        if name == "field" and eq and value.startswith("@"):
+            replaced = key + "=@" + copy_of(value[1:])
+            if inline is None:
+                new[at + index + 1] = replaced
+            else:
+                new[at + index] = args[at + index][:len(args[at + index]) - len(inline)] + replaced
+    found = parsed.input
+    if found is not None:
+        copy = copy_of(found[3])
+        if found[2] is None:
+            new[at + found[1] + 1] = copy
+        else:
+            new[at + found[1]] = "--input=" + copy
+    return new
+
+
+def scope_text(path):
+    """A snapshot file as text (it is the shim's own temp copy)."""
+    with open(path, "rb") as handle:
+        return handle.read(STDIN_SNAPSHOT_BYTES + 1).decode("utf-8")
+
+
+def scope_request(args):
+    """(query text, {variable: value}) of a graphql call, read as gh builds the request. Raises GqlError with the reason for anything not read exactly."""
+    parsed = api_parsed(args)
+    if args[:1] != ["api"] or len(parsed.positionals) != 1 or parsed.positionals[0][1] != "graphql":
+        raise GqlError("the endpoint must be written exactly graphql")
+    for flag in parsed.flags:
+        if flag[0] not in THREAD_ALLOWED_FLAGS:
+            raise GqlError("the option --%s is not allowed" % flag[0])
+    try:
+        if parsed.input is not None:
+            if parsed.fields:
+                raise GqlError("fields beside --input are not read")
+            body = json.loads(scope_text(parsed.input[3]))
+            if not isinstance(body, dict) or not set(body) <= {"query", "variables"} or not isinstance(body.get("query"), str):
+                raise GqlError("the --input JSON must be an object with a query (and variables)")
+            variables = body.get("variables", {})
+            if not isinstance(variables, dict):
+                raise GqlError("the --input variables must be an object")
+            return body["query"], variables
+        query, variables = None, {}
+        for _i, name, _j, text in parsed.fields:
+            key, eq, value = text.partition("=")
+            if not eq or not key or "[" in key or "]" in key:
+                raise GqlError("a field that is not name=value")
+            if name == "field" and value.startswith("@"):
+                value = scope_text(value[1:])
+            elif name == "field" and (value in ("true", "false", "null") or re.fullmatch(r"-?[0-9]+", value)):
+                value = None if value == "null" else (True if value == "true" else (False if value == "false" else int(value)))   # gh sends these as a boolean, null or a number: not a string
+            if key == "query":
+                if query is not None or not isinstance(value, str):
+                    raise GqlError("the query is given more than once or is not text")
+                query = value
+            elif key in variables:
+                raise GqlError("the variable %s is given twice" % key)
+            else:
+                variables[key] = value
+        if query is None:
+            raise GqlError("there is no query")
+        return query, variables
+    except (OSError, UnicodeError, ValueError) as err:
+        raise GqlError("the request cannot be read (%s)" % type(err).__name__)
+
+
+def scope_string(node, variables):
+    """The text a literal string or a variable stands for; None when it is anything else, or the variable is not given as text."""
+    if node[0] == "str":
+        try:
+            text = json.loads(node[1]) if node[1] else None
+        except ValueError:
+            return None
+        return text if isinstance(text, str) else None
+    if node[0] == "var":
+        text = variables.get(node[1])
+        return text if isinstance(text, str) else None
+    return None
+
+
+def scope_thread_ids(root, variables):
+    """The thread id of one resolve/unresolve root field, or None when its shape is anything but input: {threadId: ID} (literal, variable, or one $input object)."""
+    if set(root["args"]) != {"input"}:
+        return None
+    node = root["args"]["input"]
+    if node[0] == "var":
+        given = variables.get(node[1])
+        if not isinstance(given, dict) or set(given) != {"threadId"} or not isinstance(given["threadId"], str):
+            return None
+        text = given["threadId"]
+    elif node[0] == "obj" and set(node[1]) == {"threadId"}:
+        text = scope_string(node[1]["threadId"], variables)
+    else:
+        return None
+    return text if text and THREAD_ID_RE.match(text) else None
+
+
+def thread_in_repo(thread_id, own, matcher, gh, lookup):
+    """True only when the real gh, as the worker's OWN account, says this node is a PullRequestReviewThread of the worker's own repository. Any trouble: False."""
+    try:
+        argv = ["api", "graphql", "-f", "query=" + THREAD_NODE_QUERY, "-f", "id=" + thread_id]
+        env = account_env(gh, lookup, strict=False, args=argv)
+        done = Lookup(write=True).run([gh] + argv, stdin=subprocess.DEVNULL, env=env)
+        if done is None or done.returncode != 0:
+            return False
+        node = json.loads(done.stdout)["data"]["node"]
+        if node.get("__typename") != "PullRequestReviewThread":
+            return False
+        name = node["pullRequest"]["repository"]["nameWithOwner"]
+        return isinstance(name, str) and name.lower() == own and matcher.normal_repo(name) == own
+    except Exception:
+        return False
+
+
+def scope_names(fields, allowed, deep=False):
+    """True when every field of this level (and, with deep, of every level below) is named in `allowed`."""
+    return all(f["name"] in allowed and (not deep or f["sel"] is None or scope_names(f["sel"], allowed, True)) for f in fields)
+
+
+def graphql_scope(args, own, matcher, gh, lookup):
+    """None when a graphql call of a --read-repo worker may pass, else the reason. It passes only (a) ONE query whose only root is repository(owner, name) naming
+    the worker's own repository and selecting a pullRequest's reviewThreads, or (b) ONE mutation whose roots are all resolveReviewThread / unresolveReviewThread
+    on thread ids the real gh confirms belong to the worker's own repository. Everything else, and every trouble, is refused."""
+    try:
+        if not own or matcher is None:
+            return "this worker has no repository of its own to read review threads in"
+        query, variables = scope_request(args)
+        try:
+            doc = gql_document(query)
+        except GqlError as err:
+            return "the GraphQL text cannot be fully read (%s), so it is refused for a worker with a read-only repository" % err
+        except RecursionError:
+            return "the GraphQL text is nested too deeply to be read"
+        roots = doc["roots"]
+        if doc["op"] == "query":
+            root = roots[0] if len(roots) == 1 else None
+            if root is None or root["name"] != "repository" or set(root["args"]) != {"owner", "name"} or not root["sel"]:
+                return "a worker with a read-only repository may send only one query: repository(owner, name) { pullRequest { reviewThreads } } on its own repository"
+            owner, name = scope_string(root["args"]["owner"], variables), scope_string(root["args"]["name"], variables)
+            if owner is None or name is None or ("%s/%s" % (owner, name)).lower() != own or matcher.normal_repo("%s/%s" % (owner, name)) != own:
+                return "the repository this query names is not this worker's own repository (a worker with a read-only repository reads review threads in its own only)"
+            bad = "this query selects a field outside the pull request's review threads"
+            if not scope_names(root["sel"], THREAD_REPO_FIELDS):
+                return bad
+            for pull in (f for f in root["sel"] if f["name"] == "pullRequest"):
+                if not pull["sel"] or not scope_names(pull["sel"], THREAD_PR_FIELDS):
+                    return bad
+                for threads in (f for f in pull["sel"] if f["name"] == "reviewThreads"):
+                    if not threads["sel"] or not scope_names(threads["sel"], THREAD_FIELDS, True):
+                        return bad
+            return None
+        if doc["op"] != "mutation" or not roots or len(roots) > 20 or any(r["name"] not in THREAD_MUTATIONS for r in roots):
+            named = ", ".join(sorted({r["name"] for r in roots if r["name"] not in THREAD_MUTATIONS}))
+            return "a worker with a read-only repository may send only resolveReviewThread and unresolveReviewThread as a mutation%s" % (" (not %s)" % named if named else "")
+        ids = set()
+        for root in roots:
+            found = scope_thread_ids(root, variables)
+            if found is None:
+                return "the thread id of this mutation cannot be read: write input: {threadId: \"...\"} (a literal, a variable, or one $input object)"
+            ids.add(found)
+        for thread_id in sorted(ids):
+            if gh is None or not thread_in_repo(thread_id, own, matcher, gh, lookup):
+                return "the thread %s is not confirmed to be a review thread of this worker's own repository, so it is not resolved" % _clean_reason(thread_id, 60)
+        return None
+    except GqlError as err:
+        return "the GraphQL call cannot be read (%s), so it is refused for a worker with a read-only repository" % err
+    except Exception:
+        return "the GraphQL call could not be checked, so it is refused for a worker with a read-only repository"
 
 
 OVERRIDE_HEADERS = ("x-http-method-override", "x-http-method", "x-method-override")
@@ -3073,6 +3434,18 @@ def main(args):
 
 
 def run(args):
+    temps = []
+    try:
+        return _run(args, temps)
+    finally:
+        for path in temps:   # the snapshots of a read-only-repository worker's files (scope_snapshot)
+            try:
+                os.unlink(path)
+            except OSError:
+                pass
+
+
+def _run(args, snapshots):
     gh = real_gh()
     if gh is None:
         sys.stderr.write("gh: not found on PATH (the fleet shim found no real gh behind it)\n")
@@ -3083,7 +3456,12 @@ def run(args):
     args, over_found, over_reason = take_over_review(args)   # the shim's own flag never reaches gh or the signing
     write = is_write(args)
     lookup = Lookup(write=write)   # one identity lookup, one deadline, for the name and the account together
-    scope = read_scope(args, lookup, write)   # a worker with a read-only extra repository (#618): refused here, or told which repository to read as
+    try:
+        args = scope_snapshot(args, lookup, snapshots)   # what read_scope reads is a private copy: the file cannot change before the real gh runs
+    except Unsignable as err:
+        sys.stderr.write("gh: refused: %s, so it cannot be checked and nothing was sent\n" % _clean_reason(str(err)))
+        return 1
+    scope = read_scope(args, lookup, write, gh)   # a worker with a read-only extra repository (#618): refused here, or told which repository to read as
     if scope is not None and scope[0] == "refuse":
         sys.stderr.write(scope[1].strip() + "\n")
         audit_write(args, lookup, "refused", write)
