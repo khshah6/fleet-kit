@@ -10412,7 +10412,9 @@ def _inline_comment_item(repo, comment, pr, now):
     where = comment.get("path") if isinstance(comment.get("path"), str) else ""
     summary = "@%s commented inline on PR #%d%s: %s" % (_login(comment) or "someone", number, " (%s)" % _one_line(where, 120) if where else "",
                                                        _one_line(scrub_signed_links(comment.get("body") or ""), 400))
-    return GitHubItem("github.inline:%d" % cid, "github.comment", summary, repo, known, lookups, _login(comment), now, [number], not _is_bot(comment))
+    item = GitHubItem("github.inline:%d" % cid, "github.comment", summary, repo, known, lookups, _login(comment), now, [number], not _is_bot(comment))
+    item.excerpt = str(comment.get("body") or "")[:2000]
+    return item
 
 
 def _issue_facts(issue):
@@ -10476,8 +10478,10 @@ def _review_item(repo, review, pr, now):
         return bot
     summary = "@%s reviewed PR #%d (%s): %s" % (_login(review) or "someone", number, state,
                                                 _one_line(scrub_signed_links(review.get("body") or ""), 300))
-    return GitHubItem("github.review:%d" % rid, "github.review", summary, repo, known, lookups, _login(review), now,
+    item = GitHubItem("github.review:%d" % rid, "github.review", summary, repo, known, lookups, _login(review), now,
                       [number], state == "changes_requested" or (state == "commented" and not _is_bot(review)))   # a person's comment review wakes its owner; a bot's rides
+    item.excerpt = str(review.get("body") or "")[:2000]
+    return item
 
 
 def _check_item(repo, obj, now, prefix, label):
@@ -11320,6 +11324,9 @@ class GitHubHub:
             owner, routed_by, dropped = self._chief_route(item, discovery.agents, now)   # ask #2445: an issue the Chief of Staff authored has no lane owner
             if dropped:
                 return
+        if not owner and item.key.startswith(("github.inline:", "github.review:")):
+            owner, routed_by, _ = self._mention_wake(item, discovery.agents) or (None, None, False)   # #28: an unowned inline or review comment that @mentions a fleet login
+            item.actionable = item.actionable or bool(owner)
         with self.lock:
             if owner and not item.actionable and routed_by != "closing":
                 # PR 52: an owner found by a new link is told what needs it, not every passing check
@@ -11370,7 +11377,7 @@ class GitHubHub:
                 data = None
             facts = _issue_facts(data) if isinstance(data, dict) else None
         if facts is not None and facts["pr"]:
-            return None, None, False
+            return self._mention_wake(item, agents) or (None, None, False)
         account = self.accounts.account_for(item.repo)
         account = str(account).lower() if account else None
         sender = str(item.sender or "").lower()
@@ -11399,7 +11406,7 @@ class GitHubHub:
                 why = "no lane owns the issue and the marker rule did not apply"
         mine = self._chief_lanes(item, agents)
         if self.config.get("ignore_unowned_github") and why.startswith("no lane owns"):
-            return None, None, False
+            return self._mention_wake(item, agents) or (None, None, False)
         if not mine:
             if why.startswith("no lane owns"):
                 return None, None, False   # nobody can receive it and nothing is known of it: the ordinary unowned path drops it and audits it in counts, not a line per comment
@@ -11410,6 +11417,16 @@ class GitHubHub:
             why += " (Chief-of-Staff lanes %s; delivered to %s)" % (", ".join(mine[:5]), lane)
         self._chief_audit_once(item, why, delivered=True)
         return self._deliver_summary(item, lane, "chief", "no lane could be decided (%s)" % why)
+
+    def _mention_wake(self, item, agents):
+        """#28: under `ignore_unowned_github`, a human's comment on an unowned item that @mentions a `gh_users` login goes to the Chief of Staff; else None (dropped as before). Boundary match: `a@login.com` and `@login2` never match."""
+        if not self.config.get("ignore_unowned_github") or not (item.actionable or item.key.startswith("github.review:")) or self._fleet_login(item.sender) or not item.numbers:
+            return None
+        text, mine = str(item.excerpt or ""), self._chief_lanes(item, agents)
+        for login in {str(v) for v in (self.config.get("gh_users") or {}).values() if v}:
+            if mine and re.search(r"(?<![A-Za-z0-9_.+-])@%s(?![A-Za-z0-9_-])" % re.escape(login), text, re.IGNORECASE):
+                return self._deliver_summary(item, mine[0], "mention", "mentioning @%s" % login)
+        return None
 
     def _chief_lanes(self, item, agents):
         lanes = [n for n in sorted(agents) if (agents[n].fleet or {}).get("role") == "chief-of-staff" and ((agents[n].fleet or {}).get("repo") in (None, item.repo))]
