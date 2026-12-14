@@ -410,6 +410,74 @@ class TestFailClosed(Base):
         self.assertEqual(done.returncode, 7)
 
 
+class TestAnswerShape(Base):
+    def answer(self, **over):
+        a = {"token": TOKEN + "abcd", "expires_at": "2099-01-01T00:00:00Z", "permissions": {"contents": "write"}}
+        a.update(over)
+        return a
+
+    def check(self, answer):
+        mod = self.module()
+        return mod.validate_answer(answer, MAPPED, self.load(mod), 1_800_000_000), mod
+
+    def refusal(self, answer):
+        mod = self.module()
+        with self.assertRaises(mod.MintRefused) as caught:
+            mod.validate_answer(answer, MAPPED, self.load(mod), 1_800_000_000)
+        return str(caught.exception)
+
+    def test_rfc3339_zones_and_fractions_give_integer_utc_epochs(self):
+        mod = self.module()
+        base = mod.parse_expiry("2026-12-14T20:00:00Z")
+        self.assertIsInstance(base, int)
+        for text, want in (("2026-12-14T20:00:00+00:00", base), ("2026-12-14T20:00:00-00:00", base), ("2026-12-14T20:00:00.123Z", base),
+                           ("2026-12-14T20:00:00.123456z", base), ("2026-12-14T15:00:00-05:00", base), ("2026-12-14T22:30:00+02:30", base),
+                           ("2026-12-14T20:00:00.123456789+00:00", base)):
+            with self.subTest(text):
+                self.assertEqual(mod.parse_expiry(text), want)
+        (token, expiry), _ = self.check(self.answer(expires_at="2099-01-01T00:00:00.5+00:00"))
+        self.assertIsInstance(expiry, int)
+
+    def test_a_timestamp_with_no_zone_or_a_bad_shape_is_refused(self):
+        mod = self.module()
+        for bad in ("2026-12-14T20:00:00", "2026-12-14", "", " 2026-12-14T20:00:00Z", "2026-12-14 20:00:00Z", "2026-13-14T20:00:00Z", "2026-12-14T25:00:00Z",
+                    "2026-12-14T20:00:00+24:00", "2026-12-14T20:00:00+00:60", "2026-12-14T20:00:00+0000", "2026-12-14T20:00:00Z\n", None, 5, 1.5, [], {}):
+            with self.subTest(bad=bad):
+                self.assertIsNone(mod.parse_expiry(bad))
+                message = self.refusal(self.answer(expires_at=bad))
+                self.assertIn("usable expiry", message)
+                self.assertNotIn(str(bad).strip() or "\0", message)
+
+    def test_a_token_with_dots_and_dashes_up_to_512_characters_is_accepted(self):
+        for token in ("ghs_ab-cd.ef_gh", "a" * 8, "A" + "x.-" * 170 + "z", "b" * 512):
+            with self.subTest(len(token)):
+                (got, _), _ = self.check(self.answer(token=token))
+                self.assertEqual(got, token)
+
+    def test_a_token_of_the_wrong_shape_is_refused_and_never_echoed(self):
+        for token in ("abc def12345", "abcdefgh\n", "abcdef\x00gh1", "abcdef\rgh1", "abcd'efgh1", 'abcd"efgh1', "abcd:efgh1", "abcd#efgh1", "abcd/efgh1",
+                      "-abcdefgh1", ".abcdefgh1", "short1", "b" * 513, "", None, 12345678):
+            with self.subTest(repr(token)[:20]):
+                message = self.refusal(self.answer(token=token))
+                self.assertIn("usable token", message)
+                if isinstance(token, str) and token.strip():
+                    self.assertNotIn(token.strip()[:8], message)
+
+    def test_the_three_shape_refusals_have_distinct_fixed_wording(self):
+        messages = {self.refusal(["x"]), self.refusal(self.answer(token="bad token!")), self.refusal(self.answer(expires_at="soon"))}
+        self.assertEqual(len(messages), 3)
+        for message in messages:
+            self.assertNotIn("soon", message)
+            self.assertNotIn("bad token", message)
+
+    def test_a_token_with_dots_and_dashes_is_used_and_cached_end_to_end(self):
+        self.endpoint.token = "ghs_ab-cd.ef_gh"
+        done, calls = self.gh("issue", "comment", "7", "--body", "x")
+        self.assertEqual([c["token"] for c in calls], ["ghs_ab-cd.ef_gh"])
+        self.gh("issue", "comment", "7", "--body", "x")
+        self.assertEqual(len(self.endpoint.mints()), 1)
+
+
 class TestNeverLeaks(Base):
     def test_s7_the_key_and_the_token_are_nowhere_in_output_argv_or_environment_across_success_and_five_failures(self):
         outcomes = [lambda: None]

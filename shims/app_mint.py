@@ -19,6 +19,7 @@ Standard library only, plus the system openssl at a fixed absolute path (never l
 """
 import base64
 import calendar
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -42,7 +43,7 @@ HTTP_SECONDS = 10.0
 KEY_COMMAND_SECONDS = 15.0
 KEY_MAX_BYTES = 8192   # well under the smallest pipe capacity (16 KiB): the key is written without blocking
 OWN_REPO_NAME = "fleet-kit"   # this kit's own repository stays with local workers: never mappable, under any owner
-TOKEN_RE = re.compile(r"[A-Za-z0-9_]{8,255}")
+TOKEN_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{7,511}")   # starts alphanumeric: never a YAML indicator in the hosts file
 PERMISSION_RE = re.compile(r"[a-z][a-z_]{0,63}")
 TOKEN_ENV_NAMES = ("GH_TOKEN", "GITHUB_TOKEN", "GH_ENTERPRISE_TOKEN", "GITHUB_ENTERPRISE_TOKEN")
 
@@ -262,10 +263,26 @@ def api(config, method, path, jwt, payload=None):
     return status, parsed
 
 
+EXPIRY_RE = re.compile(r"([0-9]{4})-([0-9]{2})-([0-9]{2})T([0-9]{2}):([0-9]{2}):([0-9]{2})(?:\.[0-9]{1,9})?(?:([Zz])|([+-])([0-9]{2}):([0-9]{2}))", re.ASCII)
+
+
 def parse_expiry(text):
+    """UTC epoch seconds (int) of an RFC3339 timestamp that states its zone (Z or +-HH:MM, fractions allowed), else None: a naive or odd text fails closed."""
+    if not isinstance(text, str) or len(text) > 40:
+        return None
+    m = EXPIRY_RE.fullmatch(text)
+    if not m:
+        return None
     try:
-        return calendar.timegm(time.strptime(text, "%Y-%m-%dT%H:%M:%SZ"))
-    except (TypeError, ValueError):
+        year, month, day, hour, minute, second = (int(m.group(i)) for i in range(1, 7))
+        offset = 0
+        if m.group(8):
+            hours, minutes = int(m.group(9)), int(m.group(10))
+            if hours > 23 or minutes > 59:
+                return None
+            offset = (hours * 3600 + minutes * 60) * (1 if m.group(8) == "+" else -1)
+        return calendar.timegm(datetime.datetime(year, month, day, hour, minute, second).timetuple()) - offset
+    except (ValueError, OverflowError):
         return None
 
 
@@ -273,10 +290,12 @@ def validate_answer(answer, repo, config, now):
     """(token, expiry) of an access-token answer, or MintRefused: a token outside the configured permission set (Administration above all), for a different repository
     or with no sound expiry is never used."""
     if not isinstance(answer, dict):
-        raise MintRefused("the mint answer could not be read")
+        raise MintRefused("the mint answer is not a JSON object")
     token, perms, expiry = answer.get("token"), answer.get("permissions"), parse_expiry(answer.get("expires_at"))
-    if not isinstance(token, str) or not TOKEN_RE.fullmatch(token) or expiry is None:
-        raise MintRefused("the mint answer could not be read")
+    if not isinstance(token, str) or not TOKEN_RE.fullmatch(token):
+        raise MintRefused("the mint answer holds no usable token")
+    if expiry is None:
+        raise MintRefused("the mint answer holds no usable expiry")
     if not isinstance(perms, dict) or not perms:
         raise MintRefused("the mint answer does not state the token's permissions")
     for key, level in perms.items():
