@@ -1799,7 +1799,14 @@ class TestOwnMarkerNotHonoured(unittest.TestCase):
         ci = sb.load_module("ci_runs")
         self.addCleanup(setattr, ci, "GH", ci.GH)
         ci.GH = None
-        cfg = sb.validate_config({})
+        with tempfile.TemporaryDirectory() as fakedir:
+            fake = Path(fakedir, "gh")
+            fake.write_text("#!/bin/sh\nexit 0\n")
+            fake.chmod(0o755)
+            env = dict(os.environ, PATH=fakedir + os.pathsep + os.environ.get("PATH", ""))
+            env.pop("FLEET_REAL_GH", None)
+            with mock.patch.dict(os.environ, env, clear=True):
+                cfg = sb.validate_config({})
         self.assertEqual(ci.GH, cfg["gh"])
         self.assertNotEqual(ci.GH, "gh")
 

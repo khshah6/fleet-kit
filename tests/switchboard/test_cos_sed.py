@@ -112,6 +112,32 @@ class TestChiefOfStaffSed(unittest.TestCase):
         self.assertIn("sed -n '<first>,<last>p' <file>", text)
         self.assertIn("`sed -n` alone is not read-only", text)
 
+    def test_read_only_az_and_kubectl_diagnostics_are_pinned_and_the_kubectl_denies_win(self):
+        """Pins the read-only diagnostics: last match wins, so every kubectl deny must come after every kubectl allow.
+        No file ordering fails this (no failing-expected case). Not checked here: tools/cos-permissions-proof/run.py (needs opencode) has not been run."""
+        rules = rules_of(PATH.read_text())
+        shell = [(r, e) for a, r, e in rules if a == "shell"]
+        index = {}
+        for i, (r, e) in enumerate(shell):
+            index[(r, e)] = i
+        allows = ["az acr task list-runs *", "az acr repository show-tags *", "kubectl get *", "kubectl logs *", "kubectl describe *"]
+        for r in allows:
+            self.assertIn((r, "allow"), index, r)
+            self.assertGreater(index[(r, "allow")], index[("az * query *", "allow")], r)
+        denies = ["kubectl apply*", "kubectl delete*", "kubectl exec*", "kubectl edit*", "kubectl patch*", "kubectl create*", "kubectl replace*",
+                  "kubectl scale*", "kubectl rollout*", "kubectl drain*", "kubectl cordon*", "kubectl uncordon*", "kubectl taint*", "kubectl label*",
+                  "kubectl annotate*", "kubectl port-forward*", "kubectl attach*", "kubectl proxy*", "kubectl config*", "kubectl auth*",
+                  "kubectl set *", "kubectl cp *", "kubectl run *", "kubectl *secret*", "kubectl *token*"]
+        last_allow = max(index[(r, "allow")] for r in allows)
+        for r in denies:
+            self.assertIn((r, "deny"), index, r)
+            self.assertNotIn((r, "allow"), index, r)
+            self.assertGreater(index[(r, "deny")], last_allow, r)
+        for c in ("kubectl get secrets", "kubectl get secret x -o yaml", "kubectl describe secret x", "kubectl logs pod --token=x", "kubectl get pods -o name --token x"):
+            self.assertEqual(last_match(rules, c), "deny", c)
+        for c in ("kubectl get pods", "kubectl logs mypod", "kubectl describe pod mypod"):
+            self.assertEqual(last_match(rules, c), "allow", c)
+
 
 
 
