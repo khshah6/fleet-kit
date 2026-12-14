@@ -396,6 +396,157 @@
           ]
         }
       ]
+    },
+    {
+      "name": "lean-kernel",
+      "paths": [
+        "fsm/**",
+        "fleetkit/core/kernel_client.py",
+        "tools/kernel_gate.py"
+      ],
+      "exclude": [
+        "**/*.md"
+      ],
+      "steps": [
+        {
+          "id": "public-names",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/check-public-names && git log --format=%B {base}..HEAD | python3 bin/check-public-names --stdin commit-messages"
+          ]
+        },
+        {
+          "id": "lake-build",
+          "cmd": [
+            "sh",
+            "-c",
+            "export PATH=\"$HOME/.elan/bin:/root/.elan/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; command -v lake >/dev/null 2>&1 || { echo \"lean-kernel: lake not found on this host (PATH=$PATH): the kernel cannot be verified\" >&2; exit 1; }; cd fsm && lake build fleet-kernel"
+          ]
+        },
+        {
+          "id": "kernel-vectors",
+          "cmd": [
+            "sh",
+            "-c",
+            "export PATH=\"$HOME/.elan/bin:/root/.elan/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; command -v lake >/dev/null 2>&1 || { echo \"lean-kernel: lake not found on this host (PATH=$PATH): the kernel cannot be verified\" >&2; exit 1; }; bad=0; n=0; for f in fsm/FleetCommandFsm/vectors/*.json fsm/FleetKitFsm/vectors/*.json; do if [ ! -f \"$f\" ]; then echo \"lean-kernel: no golden vector file matches $f\" >&2; bad=1; continue; fi; n=$((n+1)); fsm/.lake/build/bin/fleet-kernel --replay \"$f\" || { echo \"lean-kernel: replay failed or diverged: $f\" >&2; bad=1; }; done; [ \"$n\" -gt 0 ] || { echo \"lean-kernel: no golden vector files found\" >&2; exit 1; }; exit $bad"
+          ]
+        },
+        {
+          "id": "guard-set",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/test-switchboard TestSupportRebinding TestEveryTestFileIsWired TestArchitectureDocument TestTheBinSetClassesAreAllInTheTable TestV2LightGuards TestHygiene TestOwnMarkerNotHonoured TestTheEntryGuard TestAuthorityModulesGuard TestImpactEntriesMissing TestRecordJsonReaders TestSelfRegisteringCli TestCiOutsideBin TestEveryTestClassIsolates TestBlockedMutants && python3 tools/derive-closure --check"
+          ]
+        },
+        {
+          "id": "scenario-validate",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/fleet-scenario validate"
+          ]
+        },
+        {
+          "id": "scenario-coverage",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/fleet-scenario coverage --enforce --through-pr 4"
+          ]
+        },
+        {
+          "id": "workflow-split",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/test-workflow-split"
+          ]
+        },
+        {
+          "id": "size-and-role-ceilings",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/size_ceilings.py check --tip {base} --head HEAD"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "fleet-command-rust",
+      "paths": [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/fleet-command-core/**",
+        "crates/fleet-command-views/**",
+        "crates/fleet-command-app/**",
+        "fsm/FleetCommandFsm/vectors/**",
+        "fleetkit/core/fleetcmd_*.py",
+        "tools/fleetcmd_snapshot.py"
+      ],
+      "exclude": [
+        "**/*.md"
+      ],
+      "steps": [
+        {
+          "id": "public-names",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/check-public-names && git log --format=%B {base}..HEAD | python3 bin/check-public-names --stdin commit-messages"
+          ]
+        },
+        {
+          "id": "cargo-test",
+          "cmd": [
+            "sh",
+            "-c",
+            "export PATH=\"$HOME/.cargo/bin:/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; command -v cargo >/dev/null 2>&1 || { echo \"fleet-command-rust: cargo not found on this host (PATH=$PATH): the crates cannot be verified\" >&2; exit 1; }; cargo test --offline -p fleet-command-core -p fleet-command-views -p fleet-command-app"
+          ]
+        },
+        {
+          "id": "guard-set",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/test-switchboard TestSupportRebinding TestEveryTestFileIsWired TestArchitectureDocument TestTheBinSetClassesAreAllInTheTable TestV2LightGuards TestHygiene TestOwnMarkerNotHonoured TestTheEntryGuard TestAuthorityModulesGuard TestImpactEntriesMissing TestRecordJsonReaders TestSelfRegisteringCli TestCiOutsideBin TestEveryTestClassIsolates TestBlockedMutants && python3 tools/derive-closure --check"
+          ]
+        },
+        {
+          "id": "scenario-validate",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/fleet-scenario validate"
+          ]
+        },
+        {
+          "id": "scenario-coverage",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/fleet-scenario coverage --enforce --through-pr 4"
+          ]
+        },
+        {
+          "id": "workflow-split",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; bin/test-workflow-split"
+          ]
+        },
+        {
+          "id": "size-and-role-ceilings",
+          "cmd": [
+            "sh",
+            "-c",
+            "export FLEET_HEAVY=off; export PATH=\"/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH\"; python3 bin/size_ceilings.py check --tip {base} --head HEAD"
+          ]
+        }
+      ]
     }
   ],
   "paths": {

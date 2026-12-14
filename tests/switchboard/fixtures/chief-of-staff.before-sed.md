@@ -81,6 +81,11 @@ permissions:
   - {action: shell, resource: "az * logs *", effect: allow}
   - {action: shell, resource: "az * status *", effect: allow}
   - {action: shell, resource: "az * query *", effect: allow}
+  - {action: shell, resource: "az acr task list-runs *", effect: allow}
+  - {action: shell, resource: "az acr repository show-tags *", effect: allow}
+  - {action: shell, resource: "kubectl get *", effect: allow}
+  - {action: shell, resource: "kubectl logs *", effect: allow}
+  - {action: shell, resource: "kubectl describe *", effect: allow}
   - {action: shell, resource: "jq *", effect: allow}
   - {action: shell, resource: "grep *", effect: allow}
   - {action: shell, resource: "cut *", effect: allow}
@@ -204,6 +209,31 @@ permissions:
   - {action: shell, resource: "az * delete *", effect: deny}
   - {action: shell, resource: "az * update *", effect: deny}
   - {action: shell, resource: "az * set *", effect: deny}
+  - {action: shell, resource: "kubectl apply*", effect: deny}
+  - {action: shell, resource: "kubectl delete*", effect: deny}
+  - {action: shell, resource: "kubectl exec*", effect: deny}
+  - {action: shell, resource: "kubectl edit*", effect: deny}
+  - {action: shell, resource: "kubectl patch*", effect: deny}
+  - {action: shell, resource: "kubectl create*", effect: deny}
+  - {action: shell, resource: "kubectl replace*", effect: deny}
+  - {action: shell, resource: "kubectl scale*", effect: deny}
+  - {action: shell, resource: "kubectl rollout*", effect: deny}
+  - {action: shell, resource: "kubectl drain*", effect: deny}
+  - {action: shell, resource: "kubectl cordon*", effect: deny}
+  - {action: shell, resource: "kubectl uncordon*", effect: deny}
+  - {action: shell, resource: "kubectl taint*", effect: deny}
+  - {action: shell, resource: "kubectl label*", effect: deny}
+  - {action: shell, resource: "kubectl annotate*", effect: deny}
+  - {action: shell, resource: "kubectl port-forward*", effect: deny}
+  - {action: shell, resource: "kubectl attach*", effect: deny}
+  - {action: shell, resource: "kubectl proxy*", effect: deny}
+  - {action: shell, resource: "kubectl config*", effect: deny}
+  - {action: shell, resource: "kubectl auth*", effect: deny}
+  - {action: shell, resource: "kubectl set *", effect: deny}
+  - {action: shell, resource: "kubectl cp *", effect: deny}
+  - {action: shell, resource: "kubectl run *", effect: deny}
+  - {action: shell, resource: "kubectl *secret*", effect: deny}
+  - {action: shell, resource: "kubectl *token*", effect: deny}
   - {action: shell, resource: "jq *env*", effect: deny}
   - {action: shell, resource: "cat *.ssh*", effect: deny}
   - {action: shell, resource: "cat *.aws*", effect: deny}

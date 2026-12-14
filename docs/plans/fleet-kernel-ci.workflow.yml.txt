@@ -1,0 +1,79 @@
+# Plain-text copy of the Fleet Kernel CI workflow, kept here because the Floor app token cannot push workflow files.
+# NOT RUN (no token, no network where it was written): plan text until the owner's first run.
+# The owner installs it as .github/workflows/fleet-kernel-ci.yml with a workflow-scope token; the first run needs the owner.
+# Note: without --cargo-results the gate reports rust_ok null, so no machine passes and the job fails until Rust results are fed in.
+# Open questions: which leanchecker binary to use (not confirmed); whether to make this job required.
+name: fleet-kernel-ci
+
+on:
+  push:
+    paths:
+      - "fsm/**"
+      - "fleetkit/core/kernel_client.py"
+      - "tools/kernel_gate.py"
+      - "docs/plans/fleet-kernel*"
+  pull_request:
+    paths:
+      - "fsm/**"
+      - "fleetkit/core/kernel_client.py"
+      - "tools/kernel_gate.py"
+      - "docs/plans/fleet-kernel*"
+
+permissions:
+  contents: read
+
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the Lean toolchain (elan, toolchain pinned by fsm/lean-toolchain)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/v3.1.1/elan-init.sh -o elan-init.sh
+          sh elan-init.sh -y --default-toolchain "$(cat fsm/lean-toolchain)"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - uses: actions/cache@v4
+        with:
+          path: fsm/.lake
+          key: lake-${{ hashFiles('fsm/lake-manifest.json', 'fsm/lean-toolchain') }}
+
+      - name: Build the kernel
+        run: cd fsm && lake build fleet-kernel
+
+      - name: Replay the vectors (the gate's exit status is kept, never swallowed)
+        run: |
+          mkdir -p kernel-record
+          status=0
+          python3 tools/kernel_gate.py check --kernel fsm/.lake/build/bin/fleet-kernel --record kernel-record > kernel-record/report.json || status=$?
+          echo "$status" > kernel-record/status.txt
+          exit 0
+
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-gate-record
+          path: kernel-record
+
+      - name: Fail the job on the gate's status
+        run: |
+          status="$(cat kernel-record/status.txt)"
+          if [ "$status" != "0" ]; then
+            echo "machines that diverged (passed is false):"
+            python3 -c 'import json; r = json.load(open("kernel-record/report.json")); [print(n, "kernel_ok=%s rust_ok=%s failed_ids=%s" % (m["kernel_ok"], m["rust_ok"], m.get("failed_ids"))) for n, m in sorted(r["machines"].items()) if not m["passed"]]'
+          fi
+          exit "$status"
+
+      # TODO: add a leanchecker step once the owner confirms the binary.
+
+      - name: Count sorry declarations (informational, never fails)
+        if: always()
+        run: |
+          cd fsm
+          build=0
+          lake build > ../lake-full.log 2>&1 || build=$?
+          echo "lake build exit status: $build (a nonzero status means the count below is incomplete)"
+          echo "declaration uses 'sorry': $(grep -c "declaration uses 'sorry'" ../lake-full.log || true)"

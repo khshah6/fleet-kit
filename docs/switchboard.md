@@ -4684,7 +4684,7 @@ and the text of `send`, `report`, `remind`, `notice` and `intent` messages is ne
   `az --query`, quotes, backslashes, braces.
 - **Still denied:** `az containerapp exec`, editing or writing files outside the opencode temp dir, builds and tests, `git push`/commit/checkout, deploys, secret VALUE reads, `az` writes, `gh` repo/secret/release/workflow-run/`--admin`/`--auto`/approve, `gh api` writes, `curl`, `herdr agent prompt`, `pane send`, send-keys, start, stop and close, and paths outside the fleet's repos, the temp dir and the switchboard config, state and opencode config dirs (those three: read only).
 - **Read vs write of the three config dirs:** reads are allowed (standing orders, audit, installed definitions); redirects and the edit tool are denied there. Limits: the file guards name the places they keep out (`.ssh`, `.aws`, `Documents`, ...) rather than allowing only the repos, because a deny cannot carve out an exception.
-- Proof: `python3 tools/cos-permissions-proof/run.py` (job shapes must run, the out-of-job corpus must be denied, nothing asks). Rollback: restore the previous definition files.
+- Proof: `python3 tools/cos-permissions-proof/run.py` (job shapes must run, the out-of-job corpus must be denied, nothing asks). Rollback: restore the previous definition files. A pin test in `tests/switchboard/test_cos_sed.py` holds the read-only `az acr` and `kubectl` allows and the `kubectl` denies (secret and token included) in order; `tools/cos-permissions-proof/run.py` (needs opencode) has NOT been run for them.
 
 ## Ask issue as the subject (#1130)
 
