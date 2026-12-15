@@ -34,10 +34,53 @@ import re
 AUDIENCE = "fleet-switchboard"
 SERVICE_ACCOUNT_PREFIX = "system:serviceaccount:"
 NAME = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+RECIPIENT = re.compile(r"^(?:[a-z0-9][a-z0-9_.-]{0,31}:)?[a-z0-9][a-z0-9-]{0,62}$")   # `name` or `<ns>:name`
 MAX_TOKEN = 4096
 KEY = re.compile(r"[\x21-\x7e]{1,200}")   # printable ASCII, no spaces or control characters
 MAX_TEXT = 20000
 BEARER = "Bearer "
+
+
+# ACCEPTED EXCEPTION: an inline copy of fleetkit/core/mailbox_ns.py (normalize, scope, belongs) because the pod image ships
+# bin/ only. Owner: the cloud switchboard. Removal: when the image ships fleetkit/. Pinned equal by test_inline_helper_equals_core_helper.
+_NS_RE = re.compile(r"^[a-z0-9][a-z0-9_.-]{0,31}$")
+
+
+class NamespaceError(ValueError):
+    """A namespace or mailbox name breaks the rules."""
+
+
+class Denied(Exception):
+    """A resolver refusal: carries the HTTP status and the named reason."""
+
+    def __init__(self, status, reason):
+        super().__init__(reason)
+        self.status, self.reason = status, reason
+
+
+def normalize(ns):
+    if not isinstance(ns, str):
+        raise NamespaceError("namespace must be a string")
+    n = ns.strip().lower()
+    if not _NS_RE.match(n):
+        raise NamespaceError("namespace must match ^[a-z0-9][a-z0-9_.-]{0,31}$ and contain no ':'")
+    return n
+
+
+def scope(name, ns):
+    if not isinstance(name, str) or not name.strip():
+        raise NamespaceError("mailbox name must not be empty")
+    if ":" in name:
+        prefix, _, rest = name.partition(":")
+        if not rest.strip():
+            raise NamespaceError("mailbox name must not be empty")
+        return normalize(prefix) + ":" + rest.strip()
+    return normalize(ns) + ":" + name.strip()
+
+
+def belongs(scoped, ns):
+    want = normalize(ns)
+    return ":" in scoped and normalize(scoped.partition(":")[0]) == want
 
 
 def _reply(status, **fields):
@@ -96,13 +139,23 @@ def handle(request, reviewer, inbox, audit, audience=AUDIENCE, *, namespace):
     if sender != agent:
         return _refuse(audit, 403, "sender does not match token", token_agent=agent, claimed=sender)
     recipient, key, text = body.get("recipient"), body.get("key"), body.get("text")
-    if not isinstance(recipient, str) or not NAME.fullmatch(recipient):
+    if not isinstance(recipient, str) or not RECIPIENT.fullmatch(recipient):
         return _refuse(audit, 400, "bad recipient")
     if not isinstance(key, str) or not KEY.fullmatch(key):
         return _refuse(audit, 400, "bad key")
     if not isinstance(text, str) or len(text) > MAX_TEXT:
         return _refuse(audit, 400, "bad text")
     item = {"key": key, "sender": agent, "text": text}
+    resolve = getattr(inbox, "resolve", None)
+    if resolve is not None:   # the inbox knows the agents file: it scopes the recipient to the verified sender's namespace
+        try:
+            recipient = resolve(agent, recipient)
+        except Denied as err:
+            return _refuse(audit, err.status, err.reason, sender=agent, recipient=recipient)
+        except NamespaceError as err:
+            return _refuse(audit, 400, "invalid namespace: %s" % err)
+        except Exception as err:
+            return _refuse(audit, 503, "recipient lookup unavailable", error=type(err).__name__)
     try:
         stored = inbox.put_if_absent(recipient, "%s/%s" % (agent, key), item)
     except Exception as err:   # delivery failed: say so, so the sender retries with the same key

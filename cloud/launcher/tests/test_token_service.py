@@ -456,6 +456,61 @@ def manifest_check(text, name):
         raise AssertionError("the manifest lacks %s:" % name)
 
 
+class Healthz(Served):
+    def get(self, port, path, method="GET"):
+        c = http.client.HTTPConnection("127.0.0.1", port, timeout=30)
+        try:
+            c.request(method, path)
+            r = c.getresponse()
+            return r.status, r.read().decode(), r.getheader("Content-Type")
+        finally:
+            c.close()
+
+    def counted(self):
+        calls = []
+        def review(*a, **k):
+            calls.append("review")
+            return fake_review(*a, **k)
+        srv = token_service.make_server(review, port=0, host="127.0.0.1", log=self.log.append,
+                                        mint_fn=lambda *a, **k: calls.append("mint"))
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        self.addCleanup(lambda: (srv.shutdown(), srv.server_close(), t.join(5)))
+        return srv.server_port, calls
+
+    def test_ok(self):
+        st, body, ct = self.get(self.serve(), "/healthz")
+        self.assertEqual((st, json.loads(body), ct), (200, {"ok": True}, "application/json"))
+
+    def test_query_string(self):
+        self.assertEqual(self.get(self.serve(), "/healthz?probe=1")[0], 200)
+
+    def test_never_calls_review_or_mint(self):
+        port, calls = self.counted()
+        self.get(port, "/healthz")
+        self.get(port, "/healthz?x=1")
+        self.assertEqual(calls, [])
+
+    def test_not_logged(self):
+        port = self.serve()
+        self.get(port, "/healthz")
+        self.get(port, "/healthz?probe=1")
+        self.assertEqual(self.log, [])
+
+    def test_other_get_405(self):
+        port = self.serve()
+        for p in ("/other", "/", "/mint", "/healthz/", "/healthz2"):
+            self.assertEqual(self.get(port, p)[0], 405, p)
+
+    def test_other_methods_405(self):
+        port = self.serve()
+        for m in ("PUT", "DELETE", "PATCH"):
+            self.assertEqual(self.get(port, "/healthz", m)[0], 405, m)
+
+    def test_post_healthz_404(self):
+        self.assertEqual(self.get(self.serve(), "/healthz", "POST")[0], 404)
+
+
 class Manifest(unittest.TestCase):
     """Ask #2002, scenario S11 (f): the text of cloud/k8s/token-mint.yaml."""
 

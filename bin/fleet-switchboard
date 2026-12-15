@@ -4695,7 +4695,8 @@ def _prune_last_reports(data):
 def record_last_send(state_dir, sender, recipient, now, repo=None, issue=None):
     """Remember that `sender` last SENT something to `recipient` (`send_to: {recipient: epoch}`, beside the last report's `state` and `at`, which it never
     changes; at most 8 recipients kept): a worker that messages its boss is in touch, which the overdue-checkpoint check counts as reporting to THAT boss
-    even where no transcript is read (v2_light). Best effort, under a lock; never raises into `send`."""
+    even where no transcript is read (v2_light). Best effort, under a lock; never raises into `send` for a storage failure; a recipient or sender of another namespace RAISES CrossNamespaceRefused (never False)."""
+    sender, recipient = recipient_for_caller(sender), recipient_for_caller(recipient)
     try:
         with agent_lock(state_dir, "files", seconds=2):
             data = _read_small(state_dir, LAST_REPORT_FILE)
@@ -4717,7 +4718,8 @@ def record_last_send(state_dir, sender, recipient, now, repo=None, issue=None):
 def record_last_report(state_dir, sender, state, now, text=None):
     """Remember the last report `sender` made (state and time): what lets the daemon tell a worker its boss closed on purpose after its final `done`
     from one that died. Best effort, under a lock, never raises into `report`. Returns whether it was written: a failure is the SAFE direction (the
-    worker then still shows DEAD and is never wrongly retired), and the caller notes it."""
+    worker then still shows DEAD and is never wrongly retired), and the caller notes it. A sender of another namespace RAISES CrossNamespaceRefused."""
+    sender = recipient_for_caller(sender)
     try:
         with agent_lock(state_dir, "files", seconds=2):
             data = _read_small(state_dir, LAST_REPORT_FILE)
@@ -7568,11 +7570,12 @@ def _report_rider_source(engine):
 
 
 def record_report_rider(engine, fact):
+    to, frm = recipient_for_caller(fact.recipient), recipient_for_caller(fact.sender)   # raises CrossNamespaceRefused: no rider under another user's key
     source = _report_rider_source(engine)
     if source is None:
         raise ReportError("this engine has nowhere to keep a progress report")
-    item = {"key": fact.key, "to": fact.recipient, "created": fact.created, "summary": fact.summary,
-            "issue": fact.issue, "from": fact.sender}
+    item = {"key": fact.key, "to": to, "created": fact.created, "summary": fact.summary,
+            "issue": fact.issue, "from": frm}
     if fact.repo:
         item["repo"] = fact.repo
     with report_riders_lock(source.state_dir):
@@ -7583,7 +7586,14 @@ def record_report_rider(engine, fact):
 
 def report_rider_facts(engine):
     source = _report_rider_source(engine)
-    return source() if source is not None else []
+    facts = source() if source is not None else []
+    mine = []
+    for fact in facts:
+        if _visible_to_caller(fact.recipient):
+            mine.append(fact)
+        else:   # never carried to another user's agent, and said
+            sys.stderr.write("%s: report rider %s skipped: recipient %s is in another namespace\n" % (PROG, fact.key, _one_line(str(fact.recipient), 80)))
+    return mine
 
 
 def prune_report_riders(engine, discovery):
@@ -8498,6 +8508,68 @@ def decisions_view(fleet, config, repo=None, tier=None):
                                         repo, tier)
 
 
+_MAILBOX_NS = []
+
+
+def _mailbox_ns():
+    """fleetkit.core.mailbox_ns, resolved once. `load_module` only reaches bin/ and tools/, not the fleetkit/ package, so this is the one guarded
+    import of it (the same shape as the parts' `_fleetkit_*` loaders; listed in the dynamic-import table); the repository root is put on sys.path if the first import fails (the entry is run by path)."""
+    if _MAILBOX_NS:
+        return _MAILBOX_NS[0]
+    try:
+        found = __import__("fleetkit.core.mailbox_ns", fromlist=["current"])
+    except ImportError:
+        root = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+        if root in sys.path:
+            raise
+        sys.path.insert(0, root)
+        found = __import__("fleetkit.core.mailbox_ns", fromlist=["current"])
+    _MAILBOX_NS.append(found)
+    return found
+
+
+class CrossNamespaceRefused(ValueError):
+    """A recipient scoped to another user's namespace (`<ns>:<name>` with ns not the caller's): never delivered, never rerouted."""
+
+
+def recipient_for_caller(name, environ=None):
+    """The bare recipient for the caller. A name with no `:` is returned unchanged (a local fleet's records are keyed by bare names, and a bare
+    name means the caller's own namespace: single-user installs need no config). A scoped name in the caller's namespace returns its bare agent
+    part; one in another namespace raises CrossNamespaceRefused; an invalid CW_USER_NAMESPACE raises NamespaceError (never a fallback)."""
+    if not isinstance(name, str):
+        raise TypeError("recipient name must be a string")
+    ns = _mailbox_ns()
+    mine = ns.current(environ)   # always checked, so an invalid CW_USER_NAMESPACE is loud even for a bare name
+    if ":" not in name:
+        return name
+    if ns.belongs(name, mine):
+        return ns.split(name)[1]
+    raise CrossNamespaceRefused("cross-namespace recipient refused: %s is not in namespace %s" % (name, mine))
+
+
+def _visible_to_caller(name, environ=None):
+    """True for a bare name (a local fleet's records are bare names, and a bare name means the caller's namespace) or a name in the caller's
+    namespace; False for another user's. A non-string name raises TypeError."""
+    try:
+        recipient_for_caller(name, environ)
+    except CrossNamespaceRefused:
+        return False
+    return True
+
+
+def _refuse_foreign_recipient(args, attr="name"):
+    """Rewrite args.<attr> to the bare recipient, or write the named error and return EXIT_USAGE (no delivery, no state write, no reroute)."""
+    value = getattr(args, attr, None)
+    if value is None:
+        return None
+    try:
+        setattr(args, attr, recipient_for_caller(value))
+    except (CrossNamespaceRefused, _mailbox_ns().NamespaceError) as err:
+        sys.stderr.write("%s: %s: %s\n" % (PROG, type(err).__name__, _one_line(str(err), 300)))
+        return EXIT_USAGE
+    return None
+
+
 def select_decisions(decisions, view):
     return decision_core.select_decisions(decisions, view)
 
@@ -8648,7 +8720,8 @@ def cmd_decisions(args, runner, now):
     if args.watch:
         return watch_decisions(state, now, clear=sys.stdout.isatty(), view=view)
     report = fresh_decisions(runner, now) if args.fresh else decisions_listing(state, now())
-    shown = dict(report, decisions=select_decisions(report["decisions"], view))
+    shown = dict(report, decisions=[d for d in select_decisions(report["decisions"], view)
+                                    if d.get("agent") is None or _visible_to_caller(d["agent"])])   # never another user's agent
     external = external_status_line(config, state, now()) if config else None
     hints = [] if report["stale"] else held_merge_order_hints(shown["decisions"], runner, now)
     if args.json:
@@ -9457,10 +9530,23 @@ def undelivered_wake_tick(engine, discovery):
     cap = engine.config["undelivered_wake_per_pass"]
     now, done = engine.now(), []
     state = blocked_update(engine.state_dir, UNDELIVERED_STATE, lambda _: None)
-    cos = next((n for n, o in sorted(discovery.agents.items()) if (o.fleet or {}).get("role") == "chief-of-staff"), None)
+    mine = {}
+    skipped = []
+    for name, seen in sorted(discovery.agents.items()):
+        try:
+            recipient_for_caller(name)
+        except CrossNamespaceRefused as err:   # ONE item skipped, audited, logged and counted; any other error raises
+            skipped.append((name, "skip-namespace"))
+            sys.stderr.write("%s: undelivered-wake skipped %s: %s\n" % (PROG, _one_line(str(name), 80), _one_line(str(err), 200)))
+            if engine.audit is not None:
+                engine.audit.append(engine.actor, "undelivered.skip_namespace", name, {"reason": _one_line(str(err), 200)})
+            continue
+        mine[name] = seen
+    done.extend(skipped)
+    cos = next((n for n, o in sorted(mine.items()) if (o.fleet or {}).get("role") == "chief-of-staff"), None)
     changed = False
     candidates = []
-    for name, seen in sorted(discovery.agents.items()):
+    for name, seen in sorted(mine.items()):
         if seen.status != "idle" or hold_reason(seen) or seen.conflict or seen.problem:
             continue
         try:
@@ -9651,7 +9737,8 @@ def blocked_update(state_dir, name, change):
 
 def note_held_send(state_dir, recipient, sender, now, observation):
     """A `send` held for a blocked agent is remembered (who, when) so a long block can name it. Never raises: the delivery path is not its
-    business, and the hold itself is audited (`hold`), so a row lost to a full disk costs the count, not the message's record."""
+    business, and the hold itself is audited (`hold`), so a row lost to a full disk costs the count, not the message's record. A recipient of another namespace raises."""
+    recipient = recipient_for_caller(recipient)   # raises CrossNamespaceRefused / TypeError / NamespaceError: never swallowed
     if state_dir is None or observation is None or observation.status != "blocked" or hold_reason(observation) is None:
         return
 
@@ -9810,6 +9897,7 @@ def _held_first_words(text):
     return _one_line(" ".join(str(text).split()[:8]), 60)
 def hold_send(state_dir, recipient, sender, text, issue, repo, now, route):
     """Keep one send. Returns (key, dropped rows of this recipient: the oldest over the cap, and any older than 24 hours)."""
+    recipient = recipient_for_caller(recipient)   # raises: a held send is never kept under another user's key
     key = "send:%s:%s" % (sender, uuid.uuid4().hex[:16])
     row = {"key": key, "from": sender, "at": now, "text": text, "issue": issue, "repo": repo, "route": route}
     dropped = []
@@ -9838,7 +9926,8 @@ def held_rows(state_dir, route=None):
 
 
 def release_held_sends(state_dir, recipient, keys):
-    """Forget the held sends of `recipient` whose keys were delivered. Never raises: a row left is skipped by the dedupe and dropped at 24 hours."""
+    """Forget the held sends of `recipient` whose keys were delivered. A recipient of another namespace raises; a storage failure does not: a row left is skipped by the dedupe and dropped at 24 hours."""
+    recipient = recipient_for_caller(recipient)   # raises: another user's held sends are never released
     keys = set(keys)
 
     def drop(state):
@@ -13931,6 +14020,9 @@ def cmd_send(args, runner, now):
     """`send`, bounded as a whole by `send_timeout_seconds` (default 60 s): past it the command exits 1 saying the delivery did not finish, may
     still complete or have been cut off part way (the state is unknown), never a silent multi-minute wait. FAIL MODE: the timeout fails CLOSED
     (exit 1, "state unknown"): it never reports a delivery it did not see; an unreadable config falls OPEN to the default bound, and says so."""
+    refused = _refuse_foreign_recipient(args)   # a recipient in another user's namespace is refused before anything is sent or held
+    if refused is not None:
+        return refused
     try:
         seconds = load_config()["send_timeout_seconds"]
     except ConfigError as err:   # the command itself reports the config error below; the bound falls back to the default, and says so
@@ -14275,6 +14367,9 @@ def record_approval(engine, verdict, sender, recipient, repo, number):
 
 def cmd_report(args, runner, now):
     """PR 13: tell the one you report to what happened. Delivered like `send`; a progress report is a rider."""
+    refused = _refuse_foreign_recipient(args, "sender")   # an addressed name (--from) in another user's namespace is refused
+    if refused is not None:
+        return refused
     if relay_cli_done("report", {"state": getattr(args, "state", None), "text": " ".join(getattr(args, "text", None) or []).strip(), "issue": getattr(args, "issue", None)}):
         print("msg_cluster_" + uuid.uuid4().hex[:16])
         sys.stderr.write("%s: report delivered to the one you report to (cluster)\n" % PROG)
@@ -14454,6 +14549,9 @@ cmd_notice.ensure_on_use = True   # the daemon is alive when it runs
 
 
 def cmd_pending(args, runner, now):
+    refused = _refuse_foreign_recipient(args)
+    if refused is not None:
+        return refused
     engine, _, _ = build_engine(runner, now, "cli", writable=False)
     entry = engine.pending(args.name)
     if args.json:
