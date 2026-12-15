@@ -849,6 +849,34 @@ class TestCloudFloorRolesAndBriefs(FloorCase):
         self.assertIn('manifest: {"ok": true}', out)
         self.assertIn("log_tail: b", out)
 
+    def test_state_blob_accepts_responses_over_response_max(self):
+        big = json.dumps({"v": 1, "sessions": {"s1": {"state": "running", "pad": "x" * (self.floor.RESPONSE_MAX + 1024)}}, "acks": {}}).encode()
+        seen = []
+
+        class BigStateHandler(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): return None
+            def do_GET(self):
+                seen.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(big)))
+                self.end_headers()
+                self.wfile.write(big)
+
+        server = http.server.HTTPServer(("127.0.0.1", 0), BigStateHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(thread.join, 5)
+        self.addCleanup(server.shutdown)
+        base = "http://127.0.0.1:%d" % server.server_port
+        transport = self.floor.QueueBlobTransport(base + "/q", "", base + "/b", "")
+        state = transport._state()
+        self.assertEqual(state["sessions"]["s1"]["state"], "running")
+        with self.assertRaises(self.floor.FloorError) as caught:
+            self.floor._request("GET", base + "/other")
+        self.assertIn(str(self.floor.RESPONSE_MAX), str(caught.exception))
+
 
 
 

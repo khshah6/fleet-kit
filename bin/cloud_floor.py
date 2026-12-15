@@ -26,6 +26,7 @@ TRANSPORT = None   # a test seam: an object with submit, message, cancel, observ
 ENDPOINT_URL = "https://floor.example.internal"   # the placeholder the record carries: the real URL stays in the private settings
 TIMEOUT_SECONDS = 30
 RESPONSE_MAX = 1 << 20
+STATE_RESPONSE_MAX = 16 << 20
 PAYLOAD_LIMIT = 60 * 1024   # a queue message whose base64 text is longer than this carries its brief or text in a payload blob
 TOKEN_MAX = 512
 CALLER_RE = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
@@ -143,22 +144,22 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def _request(method, url, data=None, headers=(), missing_ok=False):
-    """(status, body bytes) of one request: no redirect followed, 30 s, the answer cut at 1 MiB. An HTTP error is a FloorError (a 503 that names `art-...` is an UnavailableArtifactError); a 404 is returned as (404, b"") when `missing_ok`."""
+def _request(method, url, data=None, headers=(), missing_ok=False, limit=RESPONSE_MAX):
+    """(status, body bytes) of one request: no redirect followed, 30 s, the answer cut at `limit` (default 1 MiB). An HTTP error is a FloorError (a 503 that names `art-...` is an UnavailableArtifactError); a 404 is returned as (404, b"") when `missing_ok`."""
     request = urllib.request.Request(url, data=data, method=method)
     for key, value in headers: request.add_header(key, value)
     try:
         with urllib.request.build_opener(_NoRedirect).open(request, timeout=TIMEOUT_SECONDS) as answer:
-            status, raw = answer.status, answer.read(RESPONSE_MAX + 1)
+            status, raw = answer.status, answer.read(limit + 1)
     except urllib.error.HTTPError as err:
         if err.code == 404 and missing_ok: return 404, b""
-        raw = err.read(RESPONSE_MAX + 1) if err.fp else b""
-        found = re.search(r"\bart-[A-Za-z0-9]{1,40}\b", raw[:RESPONSE_MAX].decode("utf-8", "replace"))
+        raw = err.read(limit + 1) if err.fp else b""
+        found = re.search(r"\bart-[A-Za-z0-9]{1,40}\b", raw[:limit].decode("utf-8", "replace"))
         if err.code == 503 and found: raise UnavailableArtifactError(found.group(0)) from None
         raise FloorError("Floor answered HTTP %d" % err.code, err.code) from None
     except (urllib.error.URLError, OSError, ValueError) as err:
         raise FloorError("Floor could not be reached (%s)" % scrub(type(err).__name__, 60)) from None
-    if len(raw) > RESPONSE_MAX: raise FloorError("Floor's answer is larger than %d bytes" % RESPONSE_MAX)
+    if len(raw) > limit: raise FloorError("Floor's answer is larger than %d bytes" % limit)
     return status, raw
 
 def _parse(raw):
@@ -216,7 +217,7 @@ class QueueBlobTransport:
     def _command(self, op, cmd_id, session_id, seq, **more):
         return dict({"v": 1, "cmd_id": cmd_id, "op": op, "session_id": session_id, "seq": int(seq), "at": rfc3339()}, **more)
     def _state(self):
-        state = _parse(_request("GET", self._url(self.blob, "/state.json", self.blob_sas), None, [("Accept", "application/json")])[1])
+        state = _parse(_request("GET", self._url(self.blob, "/state.json", self.blob_sas), None, [("Accept", "application/json")], limit=STATE_RESPONSE_MAX)[1])
         sessions, acks = state.get("sessions"), state.get("acks")
         if state.get("v") != 1 or not isinstance(sessions, dict): raise FloorError("the published state is not v1")
         state["floor_seq"] = state.get("seq", state.get("state_seq"))
