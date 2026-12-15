@@ -16,6 +16,7 @@ A call not answered within WAIT seconds gets 504 and its entry stays queued, so 
 import collections
 import hashlib
 import json
+import logging
 import re
 import threading
 import time
@@ -75,7 +76,8 @@ def fingerprint(call):
 
 
 class Entry:
-    def __init__(self, pod, repo, issue, call):
+    def __init__(self, pod, repo, issue, call, namespace=None):
+        self.namespace = namespace
         self.id = uuid.uuid4().hex
         self.pod, self.repo, self.issue, self.call = pod, repo, issue, call
         self.done = threading.Event()
@@ -85,7 +87,8 @@ class Entry:
 
 
 class Relay:
-    def __init__(self, agents_read, wait=WAIT, ttl=PENDING_TTL, max_pending=MAX_PENDING, max_per_pod=MAX_PER_POD, clock=time.monotonic):
+    def __init__(self, agents_read, wait=WAIT, ttl=PENDING_TTL, max_pending=MAX_PENDING, max_per_pod=MAX_PER_POD, clock=time.monotonic, legacy_namespace=None):
+        self.legacy_namespace = cloud_channel.normalize(legacy_namespace) if legacy_namespace and str(legacy_namespace).strip() else None
         self.agents_read = agents_read   # () -> {agent: {"repo", "issue", ...}}
         self.wait = wait
         self.deny = set()   # names that are not pods (the daemon credential): refused 403 once the pod is known to the map
@@ -98,6 +101,32 @@ class Relay:
         self.pending = collections.OrderedDict()   # id -> Entry, unanswered
         self.by_call = {}                          # (pod, call_id) -> Entry (unanswered or recently answered)
         self.finished = collections.OrderedDict()  # (pod, call_id) -> Entry, answered, bounded
+
+    def namespace_of(self, name):
+        """The user namespace of an agents-file principal: its `namespace` field, else the configured legacy one, else None
+        (None: the principal reaches only its own entries). A present but malformed field is a 403 refusal, never the legacy one."""
+        try:
+            agents = self.agents_read()
+        except (OSError, ValueError):
+            raise Refusal(503, "agents map unreadable")
+        record = agents.get(name) if isinstance(agents, dict) else None
+        if not isinstance(record, dict) or "namespace" not in record:
+            return self.legacy_namespace
+        try:
+            return cloud_channel.normalize(record["namespace"])
+        except cloud_channel.NamespaceError:
+            raise Refusal(403, "cross-namespace recipient: the principal's namespace is malformed")
+
+    @staticmethod
+    def owns(entry, namespace, name=None):
+        """True when the caller (namespace, and pod name for a principal without one) may see the entry."""
+        if namespace is None:
+            return name is not None and entry.pod == name
+        return entry.namespace == namespace
+
+    def _refuse_cross(self, entry_id, name):
+        logging.getLogger("cloud_relay").warning("refused cross-namespace relay access by %r to entry %s", name, entry_id)
+        raise Refusal(403, "cross-namespace recipient")
 
     def configure(self, max_handlers):
         """Derive the caps from the server's real handler count. Pod POST /relay handlers (every stage: token review,
@@ -168,6 +197,7 @@ class Relay:
     def submit(self, pod, body):
         """Validate, queue (or join), wait; returns (status, payload). Raises Refusal before queueing."""
         record, call = self.validate(pod, body)
+        ns = self.namespace_of(pod)
         key = (pod, call["call_id"])
         with self.lock:
             self._expire()
@@ -175,6 +205,8 @@ class Relay:
             # NOTE: the wait caps below are checked BEFORE joining an existing entry: a replay of an already queued,
             # still unanswered call from a pod at its per-pod cap gets 429 (it would hold a slot like any other wait).
             # A replay of an already answered call is served without any cap.
+            if entry is not None and not self.owns(entry, ns, pod):
+                self._refuse_cross(entry.id, pod)
             if entry is not None and entry.fingerprint != fingerprint(call):
                 return 409, {"status": 409, "error": "call_id reused for a different call"}
             if not (entry is not None and entry.done.is_set()):
@@ -187,7 +219,7 @@ class Relay:
                     raise Refusal(503, "per-pod cap reached: %d unanswered calls from this pod" % self.max_per_pod)
                 if len(self.pending) >= self.max_pending:
                     raise Refusal(503, "global cap reached: relay queue full (%d)" % self.max_pending)
-                entry = Entry(pod, record["repo"], record.get("issue"), call)
+                entry = Entry(pod, record["repo"], record.get("issue"), call, ns)
                 entry.born = self.clock()
                 self.pending[entry.id] = entry
                 self.by_call[key] = entry
@@ -213,13 +245,14 @@ class Relay:
             entry.answer = (504, {"status": 504, "error": "daemon did not answer within %ds; entry dropped, replay with the same call_id" % self.ttl})
             entry.done.set()
 
-    def list_pending(self):
+    def list_pending(self, namespace=False, name=None):
+        """Pending calls; with a caller namespace (None included) only that namespace's entries. Default: unfiltered (in-process callers)."""
         with self.lock:
             self._expire()
-            return [{"id": e.id, "pod": e.pod, "repo": e.repo, "issue": e.issue, "call": e.call}
-                    for e in list(self.pending.values())[:BATCH]]
+            mine = [e for e in self.pending.values() if namespace is False or e.namespace == namespace]
+            return [{"id": e.id, "pod": e.pod, "repo": e.repo, "issue": e.issue, "call": e.call} for e in mine[:BATCH]]
 
-    def result(self, entry_id, body):
+    def result(self, entry_id, body, namespace=False, name=None):
         """Record the daemon's answer; returns None or raises Refusal."""
         if not isinstance(body, dict):
             raise Refusal(400, "body must be a JSON object")
@@ -236,9 +269,12 @@ class Relay:
             payload["error"] = reason
         with self.lock:
             self._expire()
-            entry = self.pending.pop(entry_id, None)
+            entry = self.pending.get(entry_id)
             if entry is None:
                 raise Refusal(404, "no such pending request")
+            if namespace is not False and entry.namespace != namespace:
+                self._refuse_cross(entry_id, name)   # checked before the pop: the queue is untouched
+            del self.pending[entry_id]
             entry.answer = (status, payload)
             key = (entry.pod, entry.call["call_id"])
             if status != 200:   # a refusal is not replayable from here: the same id is evaluated afresh once the cause is fixed

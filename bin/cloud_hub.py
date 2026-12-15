@@ -37,6 +37,7 @@ import os
 import re
 import secrets
 import ssl
+import logging
 import sys
 import threading
 import time
@@ -51,6 +52,7 @@ AGENTS_ENV = "FLEET_CLOUD_HUB_AGENTS"
 DECISIONS_ENV = "FLEET_CLOUD_HUB_DECISIONS"
 SECRETS_ENV = "FLEET_CLOUD_HUB_SECRETS"
 DAEMON_ENV = "FLEET_CLOUD_HUB_DAEMON"   # the agent name the daemon credential proves (required for the relay: no default)
+LEGACY_NS_ENV = "FLEET_CLOUD_HUB_LEGACY_NAMESPACE"   # namespace of agent records with no `namespace` field; unset = none
 AUDIENCE_ENV = "FLEET_CLOUD_CHANNEL_AUDIENCE"
 API = "https://kubernetes.default.svc/apis/authentication.k8s.io/v1/tokenreviews"
 SA_DIR = "/var/run/secrets/kubernetes.io/serviceaccount"
@@ -204,11 +206,48 @@ def _local_host(host):
 class Inbox:
     """put_if_absent delivers to the agent's OpenCode session. Unknown agent: Refused (answered 404 by the hub)."""
 
-    def __init__(self, agents_path, timeout=TIMEOUT):
+    def __init__(self, agents_path, timeout=TIMEOUT, legacy_namespace=None):
         self.agents_path = agents_path
+        self.legacy_namespace = cloud_channel.normalize(legacy_namespace) if legacy_namespace and str(legacy_namespace).strip() else None
         self.timeout = timeout
         self.seen = collections.OrderedDict()
         self.lock = threading.Lock()
+
+    def _agents(self):
+        agents = _read_json(self.agents_path, {}) if self.agents_path else {}
+        return agents if isinstance(agents, dict) else {}
+
+    @staticmethod
+    def entry_namespace(record, legacy):
+        """The namespace of an agents-file entry: its `namespace` field, else the legacy one (None when none configured)."""
+        if not isinstance(record, dict) or "namespace" not in record:
+            return legacy
+        return cloud_channel.normalize(record["namespace"])   # present but blank or not a string: NamespaceError (400), never the legacy one
+
+    def sender_namespace(self, sender):
+        return self.entry_namespace(self._agents().get(sender), self.legacy_namespace)
+
+    def resolve(self, sender, recipient):
+        """The agents-file key a message from `sender` to `recipient` goes to, or Denied/NamespaceError. Never a rerouting."""
+        ns = self.sender_namespace(sender)
+        if ":" in recipient:
+            scoped = cloud_channel.scope(recipient, ns or "x")
+            if ns is None or not cloud_channel.belongs(scoped, ns):
+                raise cloud_channel.Denied(403, "cross-namespace recipient")
+            return scoped
+        if ns is None:
+            raise cloud_channel.Denied(403, "unscoped sender and recipient")
+        agents = self._agents()
+        scoped = cloud_channel.scope(recipient, ns)
+        if scoped in agents:
+            return scoped
+        if ns == self.legacy_namespace and recipient in agents:
+            other = self.entry_namespace(agents[recipient], self.legacy_namespace)
+            if other != ns:
+                raise cloud_channel.Denied(403, "cross-namespace recipient")
+            logging.getLogger("cloud_hub").warning("DEPRECATED bare recipient %r resolved to the legacy entry for namespace %s; add a scoped %s entry", recipient, ns, scoped)
+            return recipient
+        return scoped
 
     def put_if_absent(self, recipient, dedupe_key, item):
         agents = _read_json(self.agents_path, {}) if self.agents_path else {}
@@ -406,7 +445,7 @@ def make_hub(address, reviewer, inbox, audit, decisions_path=None, max_handlers=
             if body is None:
                 return
             try:
-                relay.result(self.path[len("/relay/result/"):], body)
+                relay.result(self.path[len("/relay/result/"):], body, relay.namespace_of(pod), pod)
             except cloud_relay.Refusal as err:
                 return self._deny(err.status, err.reason, pod)
             audit("relay result accepted status=%s" % cloud_channel._clean(body.get("status")))
@@ -426,7 +465,11 @@ def make_hub(address, reviewer, inbox, audit, decisions_path=None, max_handlers=
                     return
                 if pod != daemon:
                     return self._deny(403, "daemon credential only", pod)
-                return self._send(200, {"requests": relay.list_pending()})
+                try:
+                    listed = relay.list_pending(relay.namespace_of(pod), pod)
+                except cloud_relay.Refusal as err:
+                    return self._deny(err.status, err.reason, pod)
+                return self._send(200, {"requests": listed})
             if self.path != "/decisions":
                 return self._send(404, {"status": 404, "error": "not found"})
             header = self.headers.get("Authorization")
@@ -491,13 +534,13 @@ def serve(environ, reviewer=None, inbox=None, audit=None):
             reviewer = make_secrets_reviewer(environ[SECRETS_ENV], namespace)
         else:
             reviewer = make_reviewer(audience=environ.get(AUDIENCE_ENV) or None)
-    inbox = inbox or Inbox(environ.get(AGENTS_ENV))
+    inbox = inbox or Inbox(environ.get(AGENTS_ENV), legacy_namespace=environ.get(LEGACY_NS_ENV))
     daemon = (environ.get(DAEMON_ENV) or "").strip()
     if daemon in RESERVED:   # fail mode: the hub refuses to start (ValueError, nothing bound, the process exits non-zero); it never runs with a daemon name the reserved check would lock out
         raise ValueError("FLEET_CLOUD_HUB_DAEMON names a reserved agent (%s); the hub does not start" % ", ".join(sorted(RESERVED)))
     relay = None
     if daemon:   # the relay is on only when the daemon's agent name is set explicitly: no default name a pod could register as
-        relay = cloud_relay.Relay(lambda: _read_json(environ[AGENTS_ENV], {}) if environ.get(AGENTS_ENV) else {})
+        relay = cloud_relay.Relay(lambda: _read_json(environ[AGENTS_ENV], {}) if environ.get(AGENTS_ENV) else {}, legacy_namespace=environ.get(LEGACY_NS_ENV))
     make_hub(address, reviewer, inbox, audit or json_audit(), environ.get(DECISIONS_ENV), relay=relay, daemon=daemon or None, namespace=namespace).serve_forever()
     return True
 

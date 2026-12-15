@@ -8,6 +8,7 @@ and the body carries no other key. The answer is GitHub's own: the token, the re
 The App id and key are read by the commands CW_APP_ID_CMD and CW_APP_KEY_CMD (default: cat of the files mounted from the cluster Secret).
 Refusals: 400 bad body or role, 401 no usable caller token, 403 repository or caller not allowed, 413 body too large, 502 GitHub or the
 review could not be asked. Each has ONE line naming the reason and no value. The log has the method, the status and the reason only.
+GET /healthz (query string ignored) is the one unauthenticated route: 200 {"ok": true}, never logged, no review or mint; every other GET and PUT/DELETE/PATCH is 405.
 No file is written. Python standard library only.
 """
 import datetime as dt
@@ -208,10 +209,22 @@ def make_server(review, port=8080, host="0.0.0.0", log=None, env=None, mint_fn=N
             status, payload, reason = handle(self.headers, n, self.rfile.read, review, env, mint_fn)
             self._send(status, payload, reason)
 
-        def do_GET(self):
+        def _refuse(self):
             self._send(405, None, "method not allowed")
 
-        do_PUT = do_DELETE = do_PATCH = do_GET
+        def do_GET(self):
+            if self.path.split("?", 1)[0] == "/healthz":
+                # not logged (no emit): a platform probe hits this every few seconds
+                out = b'{"ok": true}'
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(out)))
+                self.end_headers()
+                self.wfile.write(out)
+                return
+            self._refuse()
+
+        do_PUT = do_DELETE = do_PATCH = _refuse
 
     class Server(http.server.ThreadingHTTPServer):
         daemon_threads = True
