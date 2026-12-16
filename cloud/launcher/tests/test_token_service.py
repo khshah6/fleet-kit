@@ -511,6 +511,81 @@ class Healthz(Served):
         self.assertEqual(self.get(self.serve(), "/healthz", "POST")[0], 404)
 
 
+class StaticBearer(unittest.TestCase):
+    SECRET = "k" + "0" * 39
+    ENV = {"CW_ALLOWED_REPOS": ALLOWED, "CW_CLOUD_NAMESPACE": "cw"}
+
+    def call(self, headers, role="worker", env=None, review=None, spy=None):
+        def boom(token):
+            raise AssertionError("review called")
+        e = dict(self.ENV, **(env if env is not None else {"TOKEN_MINT_BEARER": self.SECRET}))
+        raw = json.dumps({"repo": "acme-org/widget-service", "role": role}).encode()
+        return token_service.handle(headers, len(raw), lambda n: raw, review or boom, e, lambda r, ro: {"token": "t"})
+
+    def test_valid_authorization(self):
+        self.assertEqual(self.call({"Authorization": "Bearer " + self.SECRET})[0], 200)
+
+    def test_valid_x_caller_token(self):
+        self.assertEqual(self.call({"X-Caller-Token": "Bearer " + self.SECRET})[0], 200)
+
+    def test_refusals(self):
+        for h in ({"Authorization": "Bearer " + "z" * 40}, {}, {"Authorization": "Basic " + self.SECRET},
+                  {"Authorization": "Bearer "}):
+            self.assertEqual(self.call(h)[0], 401, h)
+
+    def test_roles(self):
+        h = {"Authorization": "Bearer " + self.SECRET}
+        for role in ("worker", "reader", "switchboard", "orchestrator"):
+            self.assertEqual(self.call(h, role)[0], 200, role)
+        self.assertEqual(self.call(h, "lander")[0], 403)
+
+    def test_short_value_is_503_and_not_echoed(self):
+        short = "s" * 31
+        st, _, reason = self.call({"Authorization": "Bearer " + short}, env={"TOKEN_MINT_BEARER": short})
+        self.assertEqual(st, 503)
+        self.assertNotIn(short, reason)
+
+    def test_unset_and_empty_use_review(self):
+        for env in ({}, {"TOKEN_MINT_BEARER": ""}):
+            calls = []
+            def review(t):
+                calls.append(t)
+                return fake_review(t)
+            st = self.call({"X-Caller-Token": "Bearer " + OPERATOR}, env=env, review=review)[0]
+            self.assertEqual((st, calls), (200, [OPERATOR]))
+
+    def test_compare_digest_used(self):
+        with mock.patch.object(token_service.hmac, "compare_digest", wraps=token_service.hmac.compare_digest) as spy:
+            self.call({"Authorization": "Bearer " + self.SECRET})
+        self.assertTrue(spy.called)
+
+    def test_secret_never_logged(self):
+        log = []
+        srv = token_service.make_server(None, port=0, host="127.0.0.1", log=log.append,
+                                        env=dict(self.ENV, TOKEN_MINT_BEARER=self.SECRET), mint_fn=lambda r, ro: {"token": "t"})
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        self.addCleanup(lambda: (srv.shutdown(), srv.server_close(), t.join(5)))
+        for tok in (self.SECRET, "z" * 40):
+            c = http.client.HTTPConnection("127.0.0.1", srv.server_port, timeout=30)
+            c.request("POST", "/mint", json.dumps({"repo": "acme-org/widget-service", "role": "worker"}),
+                      {"Authorization": "Bearer " + tok})
+            c.getresponse().read()
+            c.close()
+        self.assertEqual(len(log), 2)
+        self.assertFalse(any(self.SECRET in l for l in log))
+
+    def test_main_exits_on_short_value(self):
+        err = io.StringIO()
+        with mock.patch.dict(os.environ, {"TOKEN_MINT_BEARER": "s" * 31}), mock.patch.object(token_service, "make_server") as ms, \
+                contextlib.redirect_stderr(err):
+            with self.assertRaises(SystemExit) as cm:
+                token_service.main()
+        self.assertNotEqual(cm.exception.code, 0)
+        self.assertFalse(ms.called)
+        self.assertEqual(err.getvalue().strip(), "token-service: TOKEN_MINT_BEARER is set but shorter than 32 characters")
+
+
 class Manifest(unittest.TestCase):
     """Ask #2002, scenario S11 (f): the text of cloud/k8s/token-mint.yaml."""
 

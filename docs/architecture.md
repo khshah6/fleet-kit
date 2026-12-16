@@ -150,7 +150,7 @@ Kinds (the number is exact, except `size`, a ceiling with headroom: see rule 7):
 | `switchboard/claims_note.py` | `switchboard/plan_input.py` | namespace | 2 | one namespace: the part reads `parse_plan_source` and `governing_done_when` |
 | `switchboard/v2_transport.py` | `fleet-switchboard` | entry-import | 15 | the part relies on a standard-library module the entry imported; it gets its own import line |
 | `switchboard/v2_transport.py` | `fleet-switchboard` | namespace | 2 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
-| `fleet-switchboard` | `-` | size | 25,250 | the entry still holds every section not yet moved to a part; each move slice lowers the ceiling |
+| `fleet-switchboard` | `-` | size | 25,300 | the entry still holds every section not yet moved to a part; each move slice lowers the ceiling |
 | `switchboard/facts.py` | `switchboard/worktree_lifecycle.py` | namespace | 1 | one namespace: the part was cut out of the entry unchanged and reads the entry's names; its rewiring gives it imports |
 | `switchboard/faults.py` | `fleet-switchboard` | entry-import | 1 | the part relies on a standard-library module the entry imported; it gets its own import line |
 | `switchboard/job_runs.py` | `fleet-switchboard` | entry-import | 11 | the part relies on a standard-library module the entry imported; it gets its own import line |
@@ -304,6 +304,8 @@ A site is listed by the function it sits in and its kind, with a count: `import(
 | `fleet-switchboard` | `_fleet_parts:exec(string)` | 1 | names a loading builtin by a string (a name in a list counts: over-counting by design) |
 | `fleet-switchboard` | `_make_loader.loader:load_module(non-constant)` | 1 | a dynamic load |
 | `fleet-switchboard` | `_mailbox_ns:__import__(relative)` | 2 | the one guarded import of the pure mailbox namespace helper (`fleetkit.core.mailbox_ns`), tried again once with the repository root on `sys.path`; a failure raises ImportError |
+| `fleet-switchboard` | `cmd_diag:__import__(relative)` | 1 | the guarded import of the pure diagnosis module (`fleetkit.switchboard.diag`) by the read-only `diag` verb, after `_mailbox_ns()` has put the repository root on `sys.path`; a failure is an ImportError |
+| `fleet-switchboard` | `cmd_emit:__import__(relative)` | 1 | the guarded import of the pure event module (`fleetkit.switchboard.emit`) by the `emit` verb, after `_mailbox_ns()` has put the repository root on `sys.path`; a failure is an ImportError |
 | `fleet-switchboard` | `concise_status:exec_module` | 1 | uses an identifier of the import machinery (exec_module) |
 | `fleet-switchboard` | `concise_status:importlib` | 2 | uses the module object (a call, an attribute, an argument) |
 | `fleet-switchboard` | `code_snapshot:sys.modules` | 1 | only READS the loaded modules to take the snapshot; nothing is imported |

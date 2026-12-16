@@ -612,6 +612,10 @@ Lane sums after ask #1695 (31 Oct 2026, computed from the macOS seconds above, n
 | `cloud/worker/tests/test_reach.py` | 1 | parallel |
 | `cloud/worker/tests/test_token_table.py` | 1 | parallel |
 
+## Static bearer (ACA)
+
+When `TOKEN_MINT_BEARER` (>= 32 characters) is set on the token service, the caller is authenticated by that shared secret (`Authorization: Bearer <secret>`, or `X-Caller-Token`) instead of the cluster TokenReview, which is not called. The static caller is the operator account only: it cannot mint the `lander` role. The secret is compared in constant time and never logged. A shorter value fails closed (503; the service exits at startup). Unset keeps the TokenReview.
+
 ## The vault block (ask #1427)
 
 Cause: when the vault's firewall refused this machine's address, every caller started its own `az keyvault secret show`. The three callers are the cluster launch, each pass of the reaper loop (every minute) and each token mint. Nothing told a later caller that the answer was already known, so about ten vault calls were in flight at once, each took tens of seconds to fail, and the same refusals were repeated for hours.

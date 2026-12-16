@@ -14585,6 +14585,62 @@ def cmd_pending(args, runner, now):
 cmd_pending.header_cache = True    # #1520: its header banner may be served from the shared file cache
 
 
+def _diag_job(name):
+    record = job_read(name)
+    return None if record is None else (job_state(record)[0], record.get("pid"))
+
+
+def cmd_diag(args):
+    """`diag <name>`: read-only look at a stalled agent (liveness, scratch files, report and log tails, last audit line). Writes, sends and wakes nothing."""
+    _mailbox_ns()   # puts the repository root on sys.path when the entry is run by path
+    diag_lib = __import__("fleetkit.switchboard.diag", fromlist=["build_report"])
+    name = getattr(args, "name", None)
+    try:
+        name = recipient_for_caller(name)
+        if not diag_lib.valid_name(name):
+            raise ValueError("not a valid agent name: %s" % _one_line(str(name), 60))
+        lines = int(getattr(args, "lines", 20))
+        if not 1 <= lines <= 500:
+            raise ValueError("--lines must be 1 to 500")
+    except (CrossNamespaceRefused, _mailbox_ns().NamespaceError, ValueError, TypeError) as err:
+        sys.stderr.write("%s: diag: %s: %s\n" % (PROG, type(err).__name__, _one_line(str(err), 300)))
+        return EXIT_USAGE
+    state = state_dir_path(guard=False)
+    report = diag_lib.build_report(name, str(state), time.time(), load_module("dead_hint").age_text, redact_command_text, _diag_job, lines)
+    if report["liveness"].get("reason") == "no job record" and report["scratch"].get("note") == "none" and report["last_audit"].get("note") == "none":
+        sys.stderr.write("%s: diag: UnknownName: no trace of %s (no pid file, scratch directory or audit line)\n" % (PROG, name))
+        return EXIT_USAGE
+    print(diag_lib.render_json(report) if getattr(args, "json", False) else diag_lib.render(report))
+    return EXIT_OK
+
+
+cmd_diag.direct = True   # read-only: no daemon start, no error mapping
+
+
+def cmd_emit(args, runner, now):
+    """`emit <event> [--wake NAME ...] [--data TEXT]`: one audit line, then one `send` wake per allowed recipient (a cross-namespace name is refused, exit 3)."""
+    _mailbox_ns()   # puts the repository root on sys.path when the entry is run by path
+    emit_lib = __import__("fleetkit.switchboard.emit", fromlist=["execute"])
+    err = lambda line: sys.stderr.write("%s: %s\n" % (PROG, line))
+    try:
+        emit_lib.normalize_event(args.event)
+        ns = _mailbox_ns().current()
+    except (emit_lib.EmitError, _mailbox_ns().NamespaceError) as exc:
+        err("emit: %s: %s" % (type(exc).__name__, _one_line(str(exc), 300)))
+        return EXIT_USAGE
+    engine, _, _ = build_engine(runner, now, "cli")
+    sender = identify_caller(engine.herdr, engine.v2, os.environ)
+    if engine.audit is None:
+        err("emit: no audit log is available: nothing recorded, nobody woken")
+        return EXIT_ERROR
+    audit = lambda e, s, d: engine.audit.append("cli", e, s, d)
+    return emit_lib.execute(args.event, args.data, sender, args.wake or [], ns, engine.now(), audit,
+                            lambda to, text: engine.send(sender, to, text), redact_command_text, err)
+
+
+cmd_emit.ensure_on_use = True   # the daemon is alive when it runs
+
+
 # PR 15: one Chief of Staff, many independent projects
 # One section. docs/switchboard.md, "Many repos (PR 15)". The watched repos are
 # derived on every pass, never listed (`watched_repos`); an issue is named by
@@ -23215,6 +23271,14 @@ def add_core_parsers(sub):
     pending = sub.add_parser("pending", help="What is pending for an agent, and why it waits or is held")
     pending.add_argument("name", help="The agent's fleet name")
     pending.add_argument("--json", action="store_true", help="Emit machine-readable JSON instead")
+    diag = sub.add_parser("diag", help="Read-only look at a stalled agent: liveness, scratch files, report and log tails, last audit line")
+    diag.add_argument("name", help="The agent's fleet name")
+    diag.add_argument("--json", action="store_true", help="Emit machine-readable JSON instead")
+    diag.add_argument("--lines", type=int, default=20, help="Lines of each report or log tail (1 to 500; default 20)")
+    emit = sub.add_parser("emit", help="Record a named event and wake the named recipients (--wake NAME, repeatable)")
+    emit.add_argument("event", help="Event name: 1 to 64 characters of a-z 0-9 . _ -")
+    emit.add_argument("--wake", action="append", default=[], help="A recipient to wake (repeatable); another user's namespace is refused")
+    emit.add_argument("--data", default="", help="Free text recorded with the event (redacted, at most 2000 characters)")
     remind = sub.add_parser("remind", help="A message to an agent that is due later")
     remind.add_argument("name", nargs="?", help="The recipient's fleet name")
     remind.add_argument("when", nargs="?", help="A delay (30m, 2h, 1d) or an ISO time with a zone")
