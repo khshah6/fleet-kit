@@ -2,16 +2,19 @@
 """token-service: a small HTTP service that mints the GitHub App installation token for the operator account (ask #2002).
 
 POST /mint with the JSON body {"repo": "OWNER/NAME", "role": "worker"|"orchestrator"|"lander"|"reader"|"switchboard"} or, for orchestrator, reader and switchboard, {"repos": ["OWNER/NAME", ...up to 20, one owner, each allowed], "role": ...} and the header X-Caller-Token: Bearer <cluster token> (the API server removes Authorization of a proxied request).
-The caller is REVIEWED (the cluster's TokenReview API): system:serviceaccount:<namespace>:cw-operator is served for worker, orchestrator, reader and switchboard; floor-controller / CW_FLOOR_CONTROLLER_SA only for orchestrator, reader and switchboard (any other role is refused); floor-heavy-executor / CW_HEAVY_EXECUTOR_SA only for lander.
+Unless TOKEN_MINT_BEARER is set (see below), the caller is REVIEWED (the cluster's TokenReview API): system:serviceaccount:<namespace>:cw-operator is served for worker, orchestrator, reader and switchboard; floor-controller / CW_FLOOR_CONTROLLER_SA only for orchestrator, reader and switchboard (any other role is refused); floor-heavy-executor / CW_HEAVY_EXECUTOR_SA only for lander.
 The repository must be on CW_ALLOWED_REPOS (the launcher's own check), the role in PERMISSIONS_BY_ROLE, the body at most 4096 bytes,
 and the body carries no other key. The answer is GitHub's own: the token, the repositories, the permissions and the expiry.
 The App id and key are read by the commands CW_APP_ID_CMD and CW_APP_KEY_CMD (default: cat of the files mounted from the cluster Secret).
 Refusals: 400 bad body or role, 401 no usable caller token, 403 repository or caller not allowed, 413 body too large, 502 GitHub or the
 review could not be asked. Each has ONE line naming the reason and no value. The log has the method, the status and the reason only.
 GET /healthz (query string ignored) is the one unauthenticated route: 200 {"ok": true}, never logged, no review or mint; every other GET and PUT/DELETE/PATCH is 405.
+Static bearer (ACA): when TOKEN_MINT_BEARER is set, a shared secret replaces the TokenReview (operator account only, no lander); the full contract is in cloud/launcher/README.md, section "Static bearer (ACA)".
 No file is written. Python standard library only.
 """
 import datetime as dt
+import hashlib
+import hmac
 import http.server
 import json
 import os
@@ -71,6 +74,20 @@ def cluster_review(token, url=REVIEW_URL, sa_dir=SA_DIR):
         raise ReviewUnavailable()
 
 
+class BearerMisconfigured(Exception):
+    """TOKEN_MINT_BEARER is set but shorter than 32 characters."""
+
+
+def static_bearer(env):
+    """None when TOKEN_MINT_BEARER is unset or empty (TokenReview path); the value when len >= 32; else raises BearerMisconfigured."""
+    value = env.get("TOKEN_MINT_BEARER")
+    if not value:
+        return None
+    if len(value) < 32:
+        raise BearerMisconfigured()
+    return value
+
+
 def mint_answer(target, role):
     """GitHub's own answer for ONE repository and the role's permissions (the steps of app_token.mint, which returns only the token).
     Exits through app_token.die() on any failure (SystemExit): the caller maps it to a 502."""
@@ -102,12 +119,23 @@ def handle(headers, body_length, read_body, review, env=None, mint_fn=None):
     env = os.environ if env is None else env
     mint_fn = mint_fn or mint_answer
     controller_sa = env.get("CW_FLOOR_CONTROLLER_SA") or ("system:serviceaccount:%s:floor-controller" % (env.get("CW_CLOUD_NAMESPACE") or "cw"))
+    try:
+        static = static_bearer(env)
+    except BearerMisconfigured:
+        return 503, None, "the static bearer is misconfigured"
     if body_length is None or body_length < 0:
         return 400, None, "the request has no usable length"
     if body_length > MAX_BODY:
         return 413, None, "the body is larger than %d bytes" % MAX_BODY
     raw = read_body(body_length)
     auth = headers.get("X-Caller-Token") or ""
+    if static is not None:
+        auth = headers.get("Authorization") or auth
+        want = hashlib.sha256(static.encode()).digest()
+
+        def review(token):   # replaces the cluster review: the static caller is the operator account
+            ok = hmac.compare_digest(hashlib.sha256(token.encode()).digest(), want)
+            return ok, "system:serviceaccount:%s:cw-operator" % (env.get("CW_CLOUD_NAMESPACE") or "cw")
     scheme, _, token = auth.partition(" ")
     token = token.strip()
     user = None
@@ -238,6 +266,11 @@ def make_server(review, port=8080, host="0.0.0.0", log=None, env=None, mint_fn=N
 def main():
     os.environ.setdefault("CW_APP_ID_CMD", "cat /etc/token-mint/app-id")
     os.environ.setdefault("CW_APP_KEY_CMD", "cat /etc/token-mint/app-key")
+    try:
+        static_bearer(os.environ)
+    except BearerMisconfigured:
+        print("token-service: TOKEN_MINT_BEARER is set but shorter than 32 characters", file=sys.stderr, flush=True)
+        sys.exit(1)
     make_server(cluster_review).serve_forever()
 
 

@@ -4506,6 +4506,16 @@ Two views, two jobs. `status` reads the one agent registry (`registry.json`): fo
 
 **A known limit.** A dead agent the reconcile cannot remove (herdr is unreachable, so there is no evidence of death, while the pane is still listed in the registry) stays in the registry and is drawn nowhere in `status` or the sidebar. Only the daemon's wake for a dead pane names it. It leaves the registry at the next `status` that can reach herdr and show it gone.
 
+## Diagnosing a stalled agent (`diag`)
+
+`fleet-switchboard diag <name> [--json] [--lines N]` shows, in about a second, why a headless worker or operator looks stalled: `LIVENESS` (the pid file checked in the process table; `unknown (reason)` when it cannot tell), `SCRATCH` (files in the agent's scratch directory with size, UTC mtime and age), `REPORT TAIL` and `LOG TAIL` (the end of `report.md` and every `*.log`, bounded and passed through the switchboard's credential redaction), and `LAST AUDIT` (the newest audit line about the agent, with delivered and acked state). It is read-only: it never sends, acks, wakes, kills or writes. A section it cannot read prints `unavailable: <reason>`. It exits 0 whenever it printed a report, even for a dead worker; 2 for an unknown or invalid name, or a name in another user's namespace (`CrossNamespaceRefused`). Example: `fleet-switchboard diag coder --lines 10`. The `blocked-by` and auto-wake verbs do not exist yet, so there is nothing to cross-reference.
+
+## Waking others on an event (`emit`)
+
+`fleet-switchboard emit <event> [--wake NAME ...] [--data TEXT]` appends one `event.emit` line to the audit log and wakes each named recipient through the same delivery as `send` (no new notice kind), so a worker that finishes can wake whoever waits for it. The event name is 1 to 64 characters of `a-z 0-9 . _ -`; `--data` is redacted and cut at 2000 characters.
+A `--wake` name in another user's namespace is refused (`CrossNamespaceRefused`), logged and never rerouted; the other recipients are still woken. Exit 0 when every named recipient was woken (or none named), 3 if any was refused or failed, 2 for a bad event name or usage.
+It is not idempotent: running it twice writes two event lines and wakes twice. Example: `fleet-switchboard emit build.done --wake lead --data "tests green"`.
+
 ## Forwarder status (#77)
 
 A forwarder's websocket drops are normal: the supervisor restarts it in 5 s and a catch-up read follows. `status`

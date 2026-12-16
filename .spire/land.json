@@ -421,7 +421,7 @@
           "cmd": [
             "sh",
             "-c",
-            "export PATH=\"$HOME/.elan/bin:/root/.elan/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; command -v lake >/dev/null 2>&1 || { echo \"lean-kernel: lake not found on this host (PATH=$PATH): the kernel cannot be verified\" >&2; exit 1; }; cd fsm && lake build fleet-kernel"
+            "export PATH=\"$HOME/.elan/bin:/root/.elan/bin:/usr/local/bin:/usr/bin:/bin:$PATH\"; command -v lake >/dev/null 2>&1 || { echo \"lean-kernel: lake not found on this host (PATH=$PATH): the kernel cannot be verified\" >&2; exit 1; }; cd fsm && { lake build fleet-kernel > /tmp/lean-kernel-build.log 2>&1; rc=$?; grep -v '^✔' /tmp/lean-kernel-build.log | grep -v '^trace: ' | tail -300; exit $rc; }"
           ]
         },
         {

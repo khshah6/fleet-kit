@@ -1,0 +1,4 @@
+{
+  "command": "emit",
+  "help": "usage: fleet-switchboard emit [-h] [--wake WAKE] [--data DATA] event positional arguments: event Event name: 1 to 64 characters of a-z 0-9 . _ - options: -h, --help show this help message and exit --wake WAKE A recipient to wake (repeatable); another user's namespace is refused --data DATA Free text recorded with the event (redacted, at most 2000 characters)"
+}

@@ -1,0 +1,4 @@
+{
+  "command": "diag",
+  "help": "usage: fleet-switchboard diag [-h] [--json] [--lines LINES] name positional arguments: name The agent's fleet name options: -h, --help show this help message and exit --json Emit machine-readable JSON instead --lines LINES Lines of each report or log tail (1 to 500; default 20)"
+}
